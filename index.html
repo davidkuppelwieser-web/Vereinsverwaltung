@@ -11,6 +11,7 @@
 /* Landjugend Baar-Ebenhausen · Vereinsverwaltung · eigenständige Version (Supabase) */
 :root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0e1711);--sheet:light-dark(#ffffff,#16231a);--ink:light-dark(#18231b,#e6efe8);--mute:light-dark(#5b6a5f,#9fb3a5);--line:light-dark(#dce3dc,#2a3a2f);--green:#1e5631;--green2:light-dark(#2c7a46,#5fbf7f);--gold:#e2a72e;--red:light-dark(#b3261e,#ff8a80);--soft:light-dark(#f4f7f3,#1b2b20)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
@@ -83,7 +84,7 @@ button.mini{min-height:30px;padding:0 9px;font-size:13px;border-radius:6px;font-
     <button id="who" type="button" title="Mein Konto"></button>
   </div>
   <nav id="nav" hidden>
-    <a href="#uebersicht">Übersicht</a><a href="#mitglieder">Mitglieder</a><a href="#beitraege">Beiträge</a><a href="#kasse">Kasse</a><a href="#termine">Termine</a><a href="#passwoerter">Passwörter</a><a href="#protokoll" id="navP">Protokoll</a><a href="#einstellungen">Einstellungen</a><a href="#benutzer" id="navB">Benutzer</a>
+    <a href="#uebersicht">Übersicht</a><a href="#mitglieder">Mitglieder</a><a href="#beitraege">Beiträge</a><a href="#kasse">Kasse</a><a href="#rechnungen">Rechnungen</a><a href="#termine">Termine</a><a href="#passwoerter">Passwörter</a><a href="#protokoll" id="navP">Protokoll</a><a href="#einstellungen">Einstellungen</a><a href="#benutzer" id="navB">Benutzer</a>
   </nav>
 </header>
 <main><section id="view"><div class="empty"><b>Lade …</b></div></section></main>
@@ -97,7 +98,7 @@ button.mini{min-height:30px;padding:0 9px;font-size:13px;border-radius:6px;font-
 const SUPABASE_URL='https://fbkozaodgrdqqjvpavod.supabase.co';
 const SUPABASE_KEY='sb_publishable_mzTgWk82_WirPKebrblOSA_zukn_X2Y';
 const DASHBOARD='https://supabase.com/dashboard/project/fbkozaodgrdqqjvpavod/auth/users';
-const VERSION='2.2',CHANGELOG=[['2.2','Dezember 2026','Passwörter mit Freigabe an einzelne Personen, Gesamtausdruck aller Daten, Sicherung wieder einspielen'],['2.1','Dezember 2026','Jugendmitglieder, Newsletter-Einwilligung, Filter für Fotos/Newsletter, Häkchen „eingezogen“ mit Vorjahr bei den Beiträgen'],['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
+const VERSION='2.3',CHANGELOG=[['2.3','Dezember 2026','Rechnungen mit Beleg (PDF/Foto), Verknüpfung mit Buchungen, Auslagen von Mitgliedern mit Erstattung'],['2.2','Dezember 2026','Passwörter mit Freigabe an einzelne Personen, Gesamtausdruck aller Daten, Sicherung wieder einspielen'],['2.1','Dezember 2026','Jugendmitglieder, Newsletter-Einwilligung, Filter für Fotos/Newsletter, Häkchen „eingezogen“ mit Vorjahr bei den Beiträgen'],['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
 /* ======== Grundlagen ======== */
@@ -106,7 +107,7 @@ const BEREICHE=['Ideeller Bereich','Vermögensverwaltung','Zweckbetrieb','Wirtsc
 const KAT=['Mitgliedsbeiträge','Spenden','Veranstaltungen','Getränke & Verpflegung','Material','Versicherung','Bankgebühren','Zuschüsse','Sonstiges'];
 const ROLLEN={host:{n:'Host',a:'mbktepdhw',d:'alles, inkl. Benutzerverwaltung'},vorstand:{n:'Vorstand',a:'mbktepdw',d:'alles außer Benutzerverwaltung'},kasse:{n:'Kasse',a:'bkre',d:'Beiträge, Kasse, Bankdaten, Einstellungen'},schrift:{n:'Schriftführung',a:'mtr',d:'Mitglieder (ohne Bankdaten) und Termine'},lesen:{n:'Nur lesen',a:'r',d:'sieht alles außer Bankdaten und Protokoll'},gesperrt:{n:'Gesperrt',a:'',d:'kein Zugang'},keine:{n:'Nicht freigeschaltet',a:'',d:'wartet auf Freigabe'}};
 /* Rechte: w=Passwörter verwalten, m=Mitglieder schreiben, b=Bankdaten, k=Kasse/Beiträge, t=Termine, e=Einstellungen, p=Protokoll, d=Datensicherung, h=Benutzer */
-const S={me:null,prof:null,m:new Map(),bank:new Map(),z:new Map(),b:new Map(),t:new Map(),cfg:{},users:new Map(),log:null,pw:new Map(),pf:[]};
+const S={me:null,prof:null,m:new Map(),bank:new Map(),z:new Map(),b:new Map(),t:new Map(),cfg:{},users:new Map(),log:null,pw:new Map(),pf:[],r:new Map()};
 const UI={q:'',art:'',status:'aktiv',foto:'',news:'',bf:'',jahr:new Date().getFullYear(),kjahr:new Date().getFullYear(),sepaDat:'',sepaZweck:'',tAlt:false,lq:'',lu:'',lb:''};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -141,8 +142,9 @@ const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test
 const fehler=e=>{const m=e?.message||String(e);if(e?.code==='23505')return'Dieser Wert ist schon vergeben (z. B. Mitgliedsnummer).';if(/row-level security|permission/i.test(m))return'Dafür hast du keine Berechtigung.';if(/Failed to fetch|NetworkError/i.test(m))return'Keine Verbindung zum Server.';return m};
 async function loadAll(){
   const q=t=>sb.from(t).select('*');
-  const [m,bk,z,b,t,c,u,pw,pf]=await Promise.all([q('mitglieder'),can('b')?q('bankdaten'):Promise.resolve({data:[]}),q('beitraege'),q('buchungen'),q('termine'),sb.from('config').select('*').eq('id',1).maybeSingle(),q('profiles'),q('passwoerter'),q('passwort_freigaben')]);
-  for(const r of [m,bk,z,b,t,c,u,pw,pf])if(r.error)throw r.error;
+  const [m,bk,z,b,t,c,u,pw,pf,rc]=await Promise.all([q('mitglieder'),can('b')?q('bankdaten'):Promise.resolve({data:[]}),q('beitraege'),q('buchungen'),q('termine'),sb.from('config').select('*').eq('id',1).maybeSingle(),q('profiles'),q('passwoerter'),q('passwort_freigaben'),q('rechnungen')]);
+  for(const r of [m,bk,z,b,t,c,u,pw,pf,rc])if(r.error)throw r.error;
+  S.r=new Map(rc.data.map(r=>[r.id,r]));
   S.pw=new Map(pw.data.map(r=>[r.id,r]));S.pf=pf.data;
   S.m=new Map(m.data.map(r=>[r.id,r]));S.bank=new Map(bk.data.map(r=>[r.mitglied_id,r]));S.z=new Map(z.data.map(r=>[r.mitglied_id+'|'+r.jahr,r]));
   S.b=new Map(b.data.map(r=>[r.id,r]));S.t=new Map(t.data.map(r=>[r.id,r]));S.cfg=c.data||{};S.users=new Map(u.data.map(r=>[r.id,r]));
@@ -163,14 +165,14 @@ function ask(text,yes,fn){openDlg(`<h2>Bist du sicher?</h2><p>${esc(text)}</p><d
 const formData=f=>{const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:el.value.trim()}return o};
 const sel=(n,opts,v)=>`<select name="${n}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const inp=(label,n,v,type='text',extra='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(v??'')}" ${extra}></label>`;
-function lock(d,area){if(can(area))return;d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad]').forEach(b=>b.remove())}
+function lock(d,area){if(can(area))return;d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad],#rlb').forEach(b=>b.remove())}
 
 /* ======== Verlauf / Protokoll ======== */
-const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',newsletter:'Newsletter',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',benutzername:'Benutzername',passwort:'Passwort',url:'Adresse',user_id:'Person',passwort_id:'Eintrag',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
-const TAB={mitglieder:'Mitglieder',bankdaten:'Bankdaten',beitraege:'Beiträge',buchungen:'Kasse',termine:'Termine',config:'Einstellungen',profiles:'Benutzer',passwoerter:'Passwörter',passwort_freigaben:'Passwort-Freigaben',sicherung:'Sicherungen'};
-const show=(k,v)=>{if(v==null||v==='')return'–';if(k==='iban')return'•••• '+String(v).slice(-4);if(k==='anwesend')return`${v.length} Personen`;if(k==='aufgaben')return v.map(a=>a.was+(a.wer?': '+a.wer:'')).join(', ').slice(0,90)||'–';if(k==='rolle')return ROLLEN[v]?.n||v;if(k==='mitglied_id')return voll(S.m.get(v))||'–';if(k==='user_id')return who(v);if(k==='passwort_id')return S.pw.get(v)?.titel||'gelöschter Eintrag';if(typeof v==='boolean')return v?'ja':'nein';if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return de(v);if(['betrag','beitrag','anfang_bank','anfang_bar'].includes(k))return E(v);if(typeof v==='object')return JSON.stringify(v).slice(0,70);return String(v).slice(0,70)};
-function diff(a,n){a=a||{};n=n||{};const r=[];for(const k of new Set([...Object.keys(a),...Object.keys(n)])){if(k==='id'||/^(angelegt|geaendert)_/.test(k))continue;if(JSON.stringify(a[k]??'')!==JSON.stringify(n[k]??''))r.push({f:k,v:show(k,a[k]),n:show(k,n[k])})}return r}
-function label(e){const r=e.neu||e.alt||{};switch(e.tabelle){case'mitglieder':return'Mitglied '+voll(r);case'bankdaten':return'Bankdaten '+(voll(S.m.get(r.mitglied_id))||'');case'beitraege':return`Beitrag ${r.jahr} ${voll(S.m.get(r.mitglied_id))}`;case'buchungen':return`Beleg ${r.belegnr??''} ${r.text||''}`;case'termine':return'Termin '+(r.titel||'');case'config':return'Einstellungen';case'profiles':return'Benutzer '+(r.anzeige||r.email||'');case'passwoerter':return'Passwort '+(r.titel||'');case'sicherung':return'Sicherung vom '+deTs(e.datensatz);case'passwort_freigaben':return`Freigabe „${S.pw.get(r.passwort_id)?.titel||'gelöschter Eintrag'}“ für ${who(r.user_id)}`;default:return e.tabelle}}
+const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',newsletter:'Newsletter',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',benutzername:'Benutzername',passwort:'Passwort',url:'Adresse',user_id:'Person',passwort_id:'Eintrag',aussteller:'Aussteller',nummer:'Rechnungsnr.',beschreibung:'Beschreibung',faellig:'Fällig am',bezahlt_am:'Bezahlt/erstattet am',ausgelegt_von:'Ausgelegt von',datei_name:'Beleg',rechnung_id:'Rechnung',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
+const TAB={mitglieder:'Mitglieder',bankdaten:'Bankdaten',beitraege:'Beiträge',buchungen:'Kasse',termine:'Termine',config:'Einstellungen',profiles:'Benutzer',passwoerter:'Passwörter',passwort_freigaben:'Passwort-Freigaben',sicherung:'Sicherungen',rechnungen:'Rechnungen'};
+const show=(k,v)=>{if(v==null||v==='')return'–';if(k==='iban')return'•••• '+String(v).slice(-4);if(k==='anwesend')return`${v.length} Personen`;if(k==='aufgaben')return v.map(a=>a.was+(a.wer?': '+a.wer:'')).join(', ').slice(0,90)||'–';if(k==='rolle')return ROLLEN[v]?.n||v;if(k==='mitglied_id')return voll(S.m.get(v))||'–';if(k==='user_id')return who(v);if(k==='ausgelegt_von')return voll(S.m.get(v))||'–';if(k==='rechnung_id')return rLabel(S.r.get(v))||'–';if(k==='passwort_id')return S.pw.get(v)?.titel||'gelöschter Eintrag';if(typeof v==='boolean')return v?'ja':'nein';if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return de(v);if(['betrag','beitrag','anfang_bank','anfang_bar'].includes(k))return E(v);if(typeof v==='object')return JSON.stringify(v).slice(0,70);return String(v).slice(0,70)};
+function diff(a,n){a=a||{};n=n||{};const r=[];for(const k of new Set([...Object.keys(a),...Object.keys(n)])){if(k==='id'||k==='datei'||/^(angelegt|geaendert)_/.test(k))continue;if(JSON.stringify(a[k]??'')!==JSON.stringify(n[k]??''))r.push({f:k,v:show(k,a[k]),n:show(k,n[k])})}return r}
+function label(e){const r=e.neu||e.alt||{};switch(e.tabelle){case'mitglieder':return'Mitglied '+voll(r);case'bankdaten':return'Bankdaten '+(voll(S.m.get(r.mitglied_id))||'');case'beitraege':return`Beitrag ${r.jahr} ${voll(S.m.get(r.mitglied_id))}`;case'buchungen':return`Beleg ${r.belegnr??''} ${r.text||''}`;case'termine':return'Termin '+(r.titel||'');case'config':return'Einstellungen';case'profiles':return'Benutzer '+(r.anzeige||r.email||'');case'passwoerter':return'Passwort '+(r.titel||'');case'sicherung':return'Sicherung vom '+deTs(e.datensatz);case'rechnungen':return'Rechnung '+rLabel(r);case'passwort_freigaben':return`Freigabe „${S.pw.get(r.passwort_id)?.titel||'gelöschter Eintrag'}“ für ${who(r.user_id)}`;default:return e.tabelle}}
 const logLi=e=>{const d=e.aktion==='gelöscht'?[]:diff(e.alt,e.neu);return `<li><div class="h"><time>${esc(deTs(e.zeit))}</time><b>${esc(who(e.user_id))}</b><span>${esc(e.aktion)}</span><span>${esc(label(e))}</span></div>${d.length?`<div class="d">${d.slice(0,15).map(x=>`${esc(FN[x.f]||x.f)}: ${e.aktion==='angelegt'?'':`<s>${esc(x.v)}</s> → `}<ins>${esc(x.n)}</ins>`).join('<br>')}</div>`:''}</li>`};
 function hist(rec,tabelle,id){if(!rec)return'';return `<details class="hist" data-tab="${tabelle}" data-id="${esc(id)}"><summary>Angelegt von ${esc(who(rec.angelegt_von))} am ${esc(deTs(rec.angelegt_am))}${rec.geaendert_am&&rec.geaendert_am!==rec.angelegt_am?` · zuletzt geändert von ${esc(who(rec.geaendert_von))} am ${esc(deTs(rec.geaendert_am))}`:''}${can('p')?' – Verlauf anzeigen':''}</summary><div class="hl"></div></details>`}
 function bindHist(d){d.querySelectorAll('details.hist').forEach(x=>x.addEventListener('toggle',async()=>{if(!x.open||!can('p')||x.dataset.loaded)return;x.dataset.loaded=1;const box=x.querySelector('.hl');box.textContent='Lade Verlauf …';
@@ -185,6 +187,7 @@ function vUebersicht(){
   <div class="grid"><div class="card kpi"><b>${akt.length}</b><span>Mitglieder · ${esc(ARTEN.map(a=>`${akt.filter(m=>m.art===a).length} ${a}`).join(' · '))}</span></div>
    <div class="card kpi"><b>${E(k.bank+k.bar)}</b><span>Vereinsvermögen · Bank ${E(k.bank)} · Bar ${E(k.bar)}</span></div>
    <div class="card kpi"><b>${offen.length}</b><span>offene Beiträge ${y} · ${E(offen.reduce((s,m)=>s+satz(m),0))}</span></div>
+   ${(()=>{const oe=[...S.r.values()].filter(r=>r.ausgelegt_von&&!r.bezahlt_am);return oe.length?`<a class="card kpi" href="#rechnungen" style="text-decoration:none;color:inherit;border-color:var(--gold)"><b>${E(oe.reduce((s,r)=>s+ +r.betrag,0))}</b><span>offene Erstattungen an Mitglieder · ${oe.length} Rechnung${oe.length>1?'en':''}</span></a>`:''})()}
    <div class="card kpi"><b>${nxt.length?esc(deShort(nxt[0].datum)):'–'}</b><span>${nxt.length?'nächster Termin: '+esc(nxt[0].titel):'kein Termin geplant'}</span></div></div>
   <div class="two"><div class="card"><h3>Nächste Termine</h3>${nxt.length?`<ul class="list">${nxt.map(e=>`<li><span><b>${esc(e.titel)}</b><br><span class="note">${esc(e.ort||'')}</span></span><span class="when">${esc(deShort(e.datum))} ${esc(e.zeit||'')}</span></li>`).join('')}</ul>`:'<p class="note">Noch keine Termine.</p>'}</div>
    <div class="card"><h3>Geburtstage (30 Tage)</h3>${bday.length?`<ul class="list">${bday.map(x=>`<li><span>${esc(voll(x.m))}</span><span class="when">${esc(deShort(iso(x.d)))} · ${x.alt}</span></li>`).join('')}</ul>`:'<p class="note">In den nächsten 30 Tagen hat niemand Geburtstag.</p>'}</div></div>`;
@@ -341,7 +344,7 @@ function vKasse(){
   const yrs=[...new Set([new Date().getFullYear(),...[...S.b.values()].map(b=>+String(b.datum).slice(0,4)).filter(Boolean)])].sort((a,b)=>b-a);
   return `<div class="bar"><h2>Kasse</h2><select id="kj" aria-label="Jahr">${yrs.map(j=>`<option${j===y?' selected':''}>${j}</option>`).join('')}</select><button id="kcsv">CSV</button><button id="kber">Kassenbericht</button><button class="pri" id="kneu"${dis('k')}>+ Buchung</button></div>
   <div class="grid"><div class="card kpi"><b>${E(k.bank+k.bar)}</b><span>Bestand heute · Bank ${E(k.bank)} · Bar ${E(k.bar)}</span></div><div class="card kpi"><b class="pos">${E(ein)}</b><span>Einnahmen ${y}</span></div><div class="card kpi"><b class="neg">${E(aus)}</b><span>Ausgaben ${y}</span></div><div class="card kpi"><b>${E(ein-aus)}</b><span>Ergebnis ${y}</span></div></div>
-  <div class="card" style="margin-top:14px">${bs.length?`<table class="stack"><thead><tr><th>Beleg</th><th>Datum</th><th>Text</th><th>Kategorie</th><th>Konto</th><th class="num">Betrag</th></tr></thead><tbody>${bs.map(b=>`<tr class="click" data-b="${esc(b.id)}"><td>${esc(b.belegnr)}</td><td>${esc(de(b.datum))}</td><td>${esc(b.text)}</td><td>${esc(b.kategorie)}</td><td>${esc(b.konto)}</td><td class="num ${b.typ==='Ausgabe'?'neg':'pos'}">${b.typ==='Ausgabe'?'−':'+'}${E(b.betrag)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>Keine Buchungen in ${y}</b>Trag unter „Einstellungen“ den Anfangsbestand ein und leg dann die erste Buchung an.</div>`}</div>`;
+  <div class="card" style="margin-top:14px">${bs.length?`<table class="stack"><thead><tr><th>Beleg</th><th>Datum</th><th>Text</th><th>Kategorie</th><th>Konto</th><th class="num">Betrag</th></tr></thead><tbody>${bs.map(b=>`<tr class="click" data-b="${esc(b.id)}"><td>${esc(b.belegnr)}</td><td>${esc(de(b.datum))}</td><td>${esc(b.text)}${b.rechnung_id&&S.r.has(b.rechnung_id)?` <span class="tag" title="${esc(rLabel(S.r.get(b.rechnung_id)))}">Rechnung</span>`:''}</td><td>${esc(b.kategorie)}</td><td>${esc(b.konto)}</td><td class="num ${b.typ==='Ausgabe'?'neg':'pos'}">${b.typ==='Ausgabe'?'−':'+'}${E(b.betrag)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>Keine Buchungen in ${y}</b>Trag unter „Einstellungen“ den Anfangsbestand ein und leg dann die erste Buchung an.</div>`}</div>`;
 }
 function bindKasse(){
   $('#kj').onchange=e=>{UI.kjahr=+e.target.value;render()};$('#kneu').onclick=()=>editBooking();
@@ -355,13 +358,17 @@ function editBooking(id){
   ${inp('Datum','datum',b.datum,'date','required')}<label>Typ${sel('typ',['Einnahme','Ausgabe'],b.typ)}</label>${inp('Betrag €','betrag',b.betrag,'number','step="0.01" min="0.01" required')}<label>Konto${sel('konto',['Bank','Bar'],b.konto)}</label>
   <label>Kategorie<input name="kategorie" list="katl" value="${esc(b.kategorie)}" required></label><datalist id="katl">${KAT.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
   <label>Steuerlicher Bereich${sel('bereich',BEREICHE,b.bereich)}</label>${inp('Beleg-Nr. (leer = automatisch)','belegnr',neu?'':b.belegnr,'number','min="1"')}
-  <label class="w">Buchungstext<input name="text" value="${esc(b.text||'')}" required></label></div>
+  <label class="w">Buchungstext<input name="text" value="${esc(b.text||'')}" required></label>
+  <label class="w">Zugehörige Rechnung<span style="display:flex;gap:6px"><select name="rechnung_id" style="flex:1"><option value="">– keine –</option>${list(S.r,(a,c)=>(c.datum||'').localeCompare(a.datum||'')).map(r=>`<option value="${esc(r.id)}"${r.id===b.rechnung_id?' selected':''}>${esc(de(r.datum))} · ${esc(r.aussteller)}${r.nummer?' · '+esc(r.nummer):''} · ${E(r.betrag)}</option>`).join('')}</select>${b.rechnung_id&&S.r.has(b.rechnung_id)?'<button type="button" id="bzr">Öffnen</button>':''}</span></label></div>
   ${neu?'':hist(S.b.get(id),'buchungen',id)}<div class="err" id="berr"></div>
   <div class="acts"><button class="pri">Speichern</button><button type="button" id="bx">${can('k')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="bdel">Löschen</button>'}</div></form>`,d=>{
     d.querySelector('#bx').onclick=closeDlg;lock(d,'k');bindHist(d);
+    d.querySelector('#bzr')&&(d.querySelector('#bzr').onclick=()=>editRechnung(b.rechnung_id));
     d.querySelector('#bdel')&&(d.querySelector('#bdel').onclick=()=>ask(`Buchung ${b.belegnr} (${b.text}) löschen? Im Protokoll bleibt sie nachvollziehbar.`,'Löschen',()=>run(sb.from('buchungen').delete().eq('id',id),'Gelöscht')));
-    d.querySelector('#bf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),row={datum:v.datum,typ:v.typ,betrag:r2(v.betrag),konto:v.konto,kategorie:v.kategorie,bereich:v.bereich,text:v.text,belegnr:v.belegnr?+v.belegnr:nextBeleg(v.datum)};busy=true;
-      try{const r=neu?await sb.from('buchungen').insert(row):await sb.from('buchungen').update(row).eq('id',id);if(r.error)throw r.error;closeDlg();toast('Gebucht')}catch(err){d.querySelector('#berr').textContent=fehler(err)}finally{busy=false;refresh()}};
+    d.querySelector('#bf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),row={datum:v.datum,typ:v.typ,betrag:r2(v.betrag),konto:v.konto,kategorie:v.kategorie,bereich:v.bereich,text:v.text,belegnr:v.belegnr?+v.belegnr:nextBeleg(v.datum),rechnung_id:nz(v.rechnung_id)};busy=true;
+      try{const r=neu?await sb.from('buchungen').insert(row):await sb.from('buchungen').update(row).eq('id',id);if(r.error)throw r.error;
+        const re=row.rechnung_id&&S.r.get(row.rechnung_id);if(re&&!re.bezahlt_am&&row.typ==='Ausgabe'){const u=await sb.from('rechnungen').update({bezahlt_am:row.datum}).eq('id',re.id);if(u.error)throw u.error}
+        closeDlg();toast('Gebucht')}catch(err){d.querySelector('#berr').textContent=fehler(err)}finally{busy=false;refresh()}};
   });
 }
 function berichtHtml(y){
@@ -375,6 +382,86 @@ function berichtHtml(y){
   <h2>Ausgaben nach Bereich und Kategorie</h2><table>${rows(au)}<tr class="s"><td>Summe</td><td class="n">${E(sa)}</td></tr></table>
   <h2>Einzelbuchungen</h2><table>${bs.map(b=>`<tr><td>${esc(b.belegnr)}</td><td>${esc(de(b.datum))}</td><td>${esc(b.text)}</td><td class="n">${b.typ==='Ausgabe'?'−':''}${E(b.betrag)}</td></tr>`).join('')}</table>
   <p style="margin-top:20px">${bs.length} Buchungen, erstellt am ${esc(de(today()))}.</p><div class="sig"><div>Kassier</div><div>Kassenprüfer</div><div>Kassenprüfer</div></div></body></html>`;
+}
+
+/* ======== Rechnungen ======== */
+const rLabel=r=>r?[r.aussteller,r.nummer].filter(Boolean).join(' ')+(r.betrag?' ('+E(r.betrag)+')':''):'';
+const rBuch=id=>[...S.b.values()].filter(b=>b.rechnung_id===id).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));
+const rStatus=r=>r.ausgelegt_von?(r.bezahlt_am?['ok','erstattet '+de(r.bezahlt_am)]:['warn','Erstattung offen']):(r.bezahlt_am?['ok','bezahlt '+de(r.bezahlt_am)]:[r.faellig&&r.faellig<today()?'warn':'', r.faellig?(r.faellig<today()?'überfällig seit ':'fällig ')+de(r.faellig):'offen']);
+async function belegOeffnen(path){const w=window.open('','_blank');const {data,error}=await sb.storage.from('belege').createSignedUrl(path,300);if(error||!data){w?.close();return toast(fehler(error))}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+function vRechnungen(){
+  const q=(UI.rq||'').toLowerCase(),jr=UI.rj??String(new Date().getFullYear()),st=UI.rs||'';
+  const yrs=[...new Set([String(new Date().getFullYear()),...[...S.r.values()].map(r=>String(r.datum).slice(0,4))])].sort().reverse();
+  const all=list(S.r,(a,b)=>(b.datum||'').localeCompare(a.datum||'')),l=all.filter(r=>(!jr||String(r.datum).startsWith(jr))&&(!q||[r.aussteller,r.nummer,r.beschreibung,r.kategorie,voll(S.m.get(r.ausgelegt_von))].join(' ').toLowerCase().includes(q))
+    &&(!st||(st==='offen'&&!r.bezahlt_am&&!r.ausgelegt_von)||(st==='erstattung'&&!r.bezahlt_am&&r.ausgelegt_von)||(st==='erledigt'&&r.bezahlt_am)||(st==='ohne'&&!rBuch(r.id).length)));
+  const offen=all.filter(r=>!r.bezahlt_am&&!r.ausgelegt_von),oe=all.filter(r=>!r.bezahlt_am&&r.ausgelegt_von),sum=a=>a.reduce((s,r)=>s+ +r.betrag,0);
+  const proM={};for(const r of oe){const k=r.ausgelegt_von;proM[k]=(proM[k]||0)+ +r.betrag}
+  return `<div class="bar"><h2>Rechnungen</h2><input id="rq" type="search" placeholder="Suchen …" value="${esc(UI.rq||'')}" aria-label="Suchen">
+   <select id="rj" aria-label="Jahr"><option value="">Alle Jahre</option>${yrs.map(j=>`<option${j===jr?' selected':''}>${j}</option>`).join('')}</select>
+   <select id="rs" aria-label="Status"><option value="">Alle</option><option value="offen"${st==='offen'?' selected':''}>Offen (Verein zahlt)</option><option value="erstattung"${st==='erstattung'?' selected':''}>Erstattung offen</option><option value="erledigt"${st==='erledigt'?' selected':''}>Bezahlt / erstattet</option><option value="ohne"${st==='ohne'?' selected':''}>Ohne Buchung</option></select>
+   <button class="pri" id="rneu"${dis('k')}>+ Rechnung</button></div>
+  <div class="grid"><div class="card kpi"><b>${E(sum(offen))}</b><span>offene Rechnungen · ${offen.length}</span></div>
+   <div class="card kpi"><b>${E(sum(oe))}</b><span>offene Erstattungen an Mitglieder · ${oe.length}${Object.keys(proM).length?'<br>'+Object.entries(proM).map(([m,v])=>esc(voll(S.m.get(m)))+': '+E(v)).join(' · '):''}</span></div>
+   <div class="card kpi"><b>${E(sum(all.filter(r=>!jr||String(r.datum).startsWith(jr))))}</b><span>Rechnungen ${jr||'gesamt'} · ${all.filter(r=>!jr||String(r.datum).startsWith(jr)).length} Stück</span></div></div>
+  <div class="card" style="margin-top:14px">${S.r.size?(l.length?`<table class="stack"><thead><tr><th>Datum</th><th>Aussteller</th><th>Beschreibung</th><th class="num">Betrag</th><th>Status</th><th>Ausgelegt von</th><th>Kassenbuch</th><th>Beleg</th></tr></thead><tbody>${l.map(r=>{const s=rStatus(r),bs=rBuch(r.id);return `<tr class="click" data-r="${esc(r.id)}"><td>${esc(de(r.datum))}</td><td><b>${esc(r.aussteller)}</b>${r.nummer?`<br><span class="note">Nr. ${esc(r.nummer)}</span>`:''}</td><td>${esc(r.beschreibung||'')}</td><td class="num">${E(r.betrag)}</td><td><span class="tag ${s[0]}">${esc(s[1])}</span></td><td>${esc(voll(S.m.get(r.ausgelegt_von)))}</td><td>${bs.length?bs.map(b=>`<span class="tag">Beleg ${esc(b.belegnr)}</span>`).join(' '):'<span class="note">–</span>'}</td><td>${r.datei?`<button class="mini" data-beleg="${esc(r.datei)}">Ansehen</button>`:'<span class="note">–</span>'}</td></tr>`}).join('')}</tbody></table><p class="note">${l.length} Rechnungen · Summe ${E(sum(l))}</p>`:'<div class="empty"><b>Keine Rechnungen für diesen Filter</b></div>'):`<div class="empty"><b>Noch keine Rechnungen</b>Leg Rechnungen mit Beleg an, verknüpfe sie mit dem Kassenbuch und halte fest, wer etwas ausgelegt hat.</div>`}</div>`;
+}
+function bindRechnungen(){
+  const q=$('#rq');q.oninput=()=>{UI.rq=q.value;const p=q.selectionStart;render();const n=$('#rq');n.focus();n.setSelectionRange(p,p)};
+  $('#rj').onchange=e=>{UI.rj=e.target.value;render()};$('#rs').onchange=e=>{UI.rs=e.target.value;render()};
+  $('#rneu').onclick=()=>editRechnung();
+  document.querySelectorAll('[data-beleg]').forEach(b=>b.onclick=e=>{e.stopPropagation();belegOeffnen(b.dataset.beleg)});
+  document.querySelectorAll('tr[data-r]').forEach(t=>t.onclick=()=>editRechnung(t.dataset.r));
+}
+function editRechnung(id){
+  const neu=!id,r=neu?{datum:today(),bereich:'Ideeller Bereich'}:{...S.r.get(id)},bs=neu?[]:rBuch(id),ms=members(),aus=[...new Set([...S.r.values()].map(x=>x.aussteller).filter(Boolean))].sort();
+  const frei=bookings().filter(b=>!b.rechnung_id&&b.typ==='Ausgabe').sort((a,b)=>Math.abs(a.betrag-r.betrag)-Math.abs(b.betrag-r.betrag)).slice(0,40);
+  openDlg(`<h2>${neu?'Neue Rechnung':esc(r.aussteller)+(r.nummer?' · '+esc(r.nummer):'')}</h2><form id="rf"><div class="f">
+  ${inp('Rechnungsdatum','datum',r.datum,'date','required')}<label>Aussteller / Firma<input name="aussteller" list="ausl" value="${esc(r.aussteller||'')}" required></label><datalist id="ausl">${aus.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+  ${inp('Rechnungsnr.','nummer',r.nummer)}${inp('Betrag €','betrag',r.betrag,'number','step="0.01" min="0.01" required')}
+  <label class="w">Wofür<input name="beschreibung" value="${esc(r.beschreibung||'')}" placeholder="z. B. Getränke Infoabend"></label>
+  <label>Kategorie<input name="kategorie" list="katl2" value="${esc(r.kategorie||'')}"></label><datalist id="katl2">${KAT.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+  <label>Steuerlicher Bereich${sel('bereich',BEREICHE,r.bereich||'Ideeller Bereich')}</label>${inp('Fällig am','faellig',r.faellig,'date')}</div>
+  <fieldset><legend>Wer hat bezahlt?</legend><div class="f">
+   <label class="chk"><input type="radio" name="zahler" value="verein"${r.ausgelegt_von?'':' checked'}> Der Verein zahlt / hat bezahlt</label>
+   <label class="chk"><input type="radio" name="zahler" value="mitglied"${r.ausgelegt_von?' checked':''}> Ein Mitglied hat es ausgelegt</label>
+   <label id="rmw"${r.ausgelegt_von?'':' hidden'}>Ausgelegt von<select name="ausgelegt_von"><option value="">– bitte wählen –</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===r.ausgelegt_von?' selected':''}>${esc(name(m))}</option>`).join('')}</select></label>
+   <label><span id="rbl">${r.ausgelegt_von?'Erstattet am':'Bezahlt am'}</span><input type="date" name="bezahlt_am" value="${esc(r.bezahlt_am||'')}"></label>
+   <label>Konto${sel('konto',['Bank','Bar'],'Bank')}</label>
+   <label class="chk w" id="rbw"${bs.length?' hidden':''}><input type="checkbox" name="buchen"${bs.length?'':' checked'}> Beim Bezahlen/Erstatten gleich eine Buchung im Kassenbuch anlegen</label></div>
+   <p class="note" style="margin-bottom:0">Leer lassen, solange noch offen. Sobald ein Datum drinsteht, gilt die Rechnung als ${r.ausgelegt_von?'erstattet':'bezahlt'}.</p></fieldset>
+  <fieldset><legend>Beleg (PDF oder Foto)</legend>${r.datei?`<p style="margin:0 0 8px">📄 ${esc(r.datei_name||'Beleg')} <button type="button" class="mini" id="rbo">Ansehen</button> <button type="button" class="mini del" id="rbd">Entfernen</button></p>`:''}
+   <input type="file" name="datei" accept="application/pdf,image/jpeg,image/png,image/webp"><p class="note" style="margin-bottom:0">${r.datei?'Neue Datei auswählen, um den Beleg zu ersetzen. ':''}Max. 10 MB. Am Handy kannst du direkt ein Foto machen.</p></fieldset>
+  ${neu?'':`<fieldset><legend>Verknüpfte Buchungen im Kassenbuch</legend>${bs.length?`<ul class="list">${bs.map(b=>`<li><span>Beleg ${esc(b.belegnr)} · ${esc(de(b.datum))} · ${esc(b.text)}</span><span><b>${E(b.betrag)}</b> <button type="button" class="mini del" data-unlink="${esc(b.id)}">Lösen</button></span></li>`).join('')}</ul>${Math.abs(bs.reduce((s,b)=>s+ +b.betrag,0)-r.betrag)>0.005?`<p class="note" style="color:var(--red)">Summe der Buchungen (${E(bs.reduce((s,b)=>s+ +b.betrag,0))}) weicht vom Rechnungsbetrag ab.</p>`:''}`:'<p class="note" style="margin-top:0">Noch keine Buchung verknüpft.</p>'}
+   ${frei.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="rlink" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"><option value="">Vorhandene Ausgabe verknüpfen …</option>${frei.map(b=>`<option value="${esc(b.id)}">Beleg ${esc(b.belegnr)} · ${esc(de(b.datum))} · ${esc(b.text)} · ${E(b.betrag)}</option>`).join('')}</select><button type="button" id="rlb">Verknüpfen</button></div>`:''}</fieldset>`}
+  ${neu?'':hist(S.r.get(id),'rechnungen',id)}<div class="err" id="rerr"></div>
+  <div class="acts"><button class="pri">Speichern</button><button type="button" id="rx">${can('k')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="rdel">Löschen</button>'}</div></form>`,d=>{
+    const f=d.querySelector('#rf'),upd=()=>{const m=f.zahler.value==='mitglied';d.querySelector('#rmw').hidden=!m;d.querySelector('#rbl').textContent=m?'Erstattet am':'Bezahlt am'};f.zahler.forEach(x=>x.onchange=upd);
+    d.querySelector('#rx').onclick=closeDlg;bindHist(d);
+    d.querySelector('#rbo')&&(d.querySelector('#rbo').onclick=()=>belegOeffnen(r.datei));
+    let dateiWeg=false;d.querySelector('#rbd')&&(d.querySelector('#rbd').onclick=e=>{dateiWeg=true;e.target.closest('p').innerHTML='<span class="note">Beleg wird beim Speichern entfernt.</span>'});
+    d.querySelectorAll('[data-unlink]').forEach(b=>b.onclick=async()=>{await run(sb.from('buchungen').update({rechnung_id:null}).eq('id',b.dataset.unlink),'Verknüpfung gelöst').catch(()=>{});closeDlg();editRechnung(id)});
+    d.querySelector('#rlb')&&(d.querySelector('#rlb').onclick=async()=>{const v=d.querySelector('#rlink').value;if(!v)return;const bu=S.b.get(v);await run(sb.from('buchungen').update({rechnung_id:id}).eq('id',v),'Buchung verknüpft').catch(()=>{});
+      if(!S.r.get(id)?.bezahlt_am&&bu)await run(sb.from('rechnungen').update({bezahlt_am:bu.datum}).eq('id',id),'Buchung verknüpft – Rechnung als bezahlt markiert').catch(()=>{});closeDlg();editRechnung(id)});
+    lock(d,'k');
+    d.querySelector('#rdel')&&(d.querySelector('#rdel').onclick=()=>ask(`Rechnung „${rLabel(r)}“ löschen?${r.datei?' Der Beleg wird mit gelöscht.':''} Verknüpfte Buchungen bleiben im Kassenbuch, nur die Verknüpfung entfällt.`,'Löschen',async()=>{await run(sb.from('rechnungen').delete().eq('id',id),'Gelöscht');if(r.datei)sb.storage.from('belege').remove([r.datei]).catch(()=>{})}));
+    f.onsubmit=async e=>{e.preventDefault();const v=formData(f),er=d.querySelector('#rerr'),file=f.datei.files[0],mit=f.zahler.value==='mitglied';
+      if(mit&&!v.ausgelegt_von)return er.textContent='Bitte auswählen, wer die Rechnung ausgelegt hat.';
+      if(file&&file.size>10*1024*1024)return er.textContent='Die Datei ist größer als 10 MB.';
+      if(file&&!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type))return er.textContent='Bitte eine PDF-, JPG-, PNG- oder WebP-Datei wählen.';
+      const row={datum:v.datum,aussteller:v.aussteller,nummer:v.nummer,betrag:r2(v.betrag),beschreibung:v.beschreibung,kategorie:v.kategorie,bereich:v.bereich,faellig:nz(v.faellig),bezahlt_am:nz(v.bezahlt_am),ausgelegt_von:mit?v.ausgelegt_von:null,notiz:r.notiz||null};
+      const btn=f.querySelector('button.pri');btn.disabled=true;busy=true;let neuPfad=null;
+      try{
+        if(file){neuPfad=`${v.datum.slice(0,4)}/${crypto.randomUUID()}-${file.name.replace(/[^\w.\-]+/g,'_').slice(-80)}`;btn.textContent='Lade Beleg hoch …';
+          const u=await sb.storage.from('belege').upload(neuPfad,file,{contentType:file.type,upsert:false});if(u.error)throw u.error;row.datei=neuPfad;row.datei_name=file.name}
+        else if(dateiWeg){row.datei=null;row.datei_name=null}
+        btn.textContent='Speichere …';
+        let res=neu?await sb.from('rechnungen').insert(row).select('id').single():await sb.from('rechnungen').update(row).eq('id',id).select('id').single();if(res.error)throw res.error;const rid=res.data.id;
+        if((file||dateiWeg)&&r.datei)sb.storage.from('belege').remove([r.datei]).catch(()=>{});
+        if(row.bezahlt_am&&v.buchen&&!bs.length){const m=S.m.get(row.ausgelegt_von),txt=mit?`Erstattung Auslage ${voll(m)}: ${row.aussteller}${row.nummer?' '+row.nummer:''}`:`Rechnung ${row.aussteller}${row.nummer?' '+row.nummer:''}`;
+          res=await sb.from('buchungen').insert({datum:row.bezahlt_am,typ:'Ausgabe',betrag:row.betrag,konto:v.konto,kategorie:row.kategorie||'Sonstiges',bereich:row.bereich,text:txt+(row.beschreibung?' – '+row.beschreibung:''),belegnr:nextBeleg(row.bezahlt_am),rechnung_id:rid});if(res.error)throw res.error}
+        closeDlg();toast(row.bezahlt_am&&v.buchen&&!bs.length?'Gespeichert und im Kassenbuch gebucht':'Gespeichert')}
+      catch(err){if(neuPfad)sb.storage.from('belege').remove([neuPfad]).catch(()=>{});er.textContent=fehler(err);btn.disabled=false;btn.textContent='Speichern'}finally{busy=false;refresh()}};
+  });
 }
 
 /* ======== Termine ======== */
@@ -460,7 +547,7 @@ function editPw(id){
 function exportDialog(){
   const y=new Date().getFullYear(),opt=(k,l,on=true,show=true)=>show?`<label class="chk"><input type="checkbox" data-ex="${k}"${on?' checked':''}> ${l}</label>`:'';
   openDlg(`<h2>Gesamtausdruck</h2><p class="note" style="margin-top:0">Erstellt ein druckfertiges Dokument mit allen Daten, die du sehen darfst. Im Druckfenster kannst du auch „Als PDF speichern“ wählen.</p>
-  <form id="exf"><fieldset><legend>Inhalt</legend><div class="f">${opt('verein','Vereinsdaten & Beitragssätze')}${opt('mitglieder','Mitgliederliste')}${opt('bank','Bankdaten & SEPA-Mandate',true,can('b'))}${opt('beitraege','Beitragsstatus')}${opt('kasse','Kassenbuch & Kassenbericht')}${opt('termine','Termine')}${opt('benutzer','Benutzer & Rollen',true,can('h'))}${opt('protokoll','Protokoll (letzte 500 Änderungen)',false,can('p'))}</div></fieldset>
+  <form id="exf"><fieldset><legend>Inhalt</legend><div class="f">${opt('verein','Vereinsdaten & Beitragssätze')}${opt('mitglieder','Mitgliederliste')}${opt('bank','Bankdaten & SEPA-Mandate',true,can('b'))}${opt('beitraege','Beitragsstatus')}${opt('kasse','Kassenbuch & Kassenbericht')}${opt('rechnungen','Rechnungen & Auslagen')}${opt('termine','Termine')}${opt('benutzer','Benutzer & Rollen',true,can('h'))}${opt('protokoll','Protokoll (letzte 500 Änderungen)',false,can('p'))}</div></fieldset>
   <fieldset><legend>Zeitraum</legend><div class="f"><label>Jahr für Beiträge, Kasse und Termine<select name="jahr">${[y+1,y,y-1,y-2,y-3].map(j=>`<option${j===y?' selected':''}>${j}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" name="ausgetreten"> Ausgetretene Mitglieder mit aufführen</label></div></fieldset>
   ${S.pw.size?`<fieldset style="border-color:var(--red)"><legend>Passwörter</legend><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ex="passwoerter" style="width:20px;height:20px"> Passwörter mit ausdrucken (${S.pw.size} Einträge, die du sehen darfst)</label><p class="note" style="margin-bottom:0">Ein Ausdruck mit Passwörtern gehört weggeschlossen oder nach Gebrauch in den Schredder.</p></fieldset>`:''}
   <div class="err" id="exerr"></div><div class="acts"><button class="pri">Ausdruck erstellen</button><button type="button" id="exx">Abbrechen</button></div></form>`,d=>{
@@ -482,6 +569,7 @@ function gesamtHtml(sel,y,ausg,log){
   if(sel.has('beitraege')){const pm=pflichtig(y);out.push(`<h2>Beitragsstatus ${y}</h2>${T(['Name','Art','Zahlweise','Beitrag','Vorjahr '+(y-1),String(y)],pm.map(m=>{const z=zahl(m.id,y),zv=zahl(m.id,y-1);return[name(m),m.art,m.zahlweise,E(satz(m)),zv?'✓ '+de(zv.datum):'offen',z?'✓ '+de(z.datum):'offen']}))}<p>Soll ${E(pm.reduce((s,m)=>s+satz(m),0))} · eingegangen ${E(pm.reduce((s,m)=>s+(+zahl(m.id,y)?.betrag||0),0))} · offen: ${pm.filter(m=>!zahl(m.id,y)).length} Mitglieder</p>`)}
   if(sel.has('kasse')){const bs=bookings().filter(b=>String(b.datum).startsWith(String(y))),a=kasse(`${y}-01-01`),e2=kasse(`${y+1}-01-01`),ein=bs.filter(b=>b.typ!=='Ausgabe').reduce((s,b)=>s+ +b.betrag,0),aus=bs.filter(b=>b.typ==='Ausgabe').reduce((s,b)=>s+ +b.betrag,0);
     out.push(`<h2>Kassenbuch ${y}</h2>${T(['Position','Betrag'],[['Anfangsbestand 01.01. (Bank '+E(a.bank)+', Bar '+E(a.bar)+')',E(a.bank+a.bar)],['+ Einnahmen',E(ein)],['− Ausgaben',E(aus)],['Endbestand 31.12. (Bank '+E(e2.bank)+', Bar '+E(e2.bar)+')',E(e2.bank+e2.bar)]])}${T(['Beleg','Datum','Text','Kategorie','Bereich','Konto','Betrag','Erfasst von'],bs.map(b=>[b.belegnr,de(b.datum),b.text,b.kategorie,b.bereich,b.konto,(b.typ==='Ausgabe'?'−':'+')+E(b.betrag),who(b.angelegt_von)]),'klein')}`)}
+  if(sel.has('rechnungen')){const rs=list(S.r,(a,b)=>(a.datum||'').localeCompare(b.datum||'')).filter(r=>String(r.datum).startsWith(String(y)));out.push(`<h2>Rechnungen ${y}</h2>${T(['Datum','Nr.','Aussteller','Beschreibung','Betrag','Status','Ausgelegt von','Buchung','Beleg'],rs.map(r=>[de(r.datum),r.nummer,r.aussteller,r.beschreibung,E(r.betrag),rStatus(r)[1],voll(S.m.get(r.ausgelegt_von)),rBuch(r.id).map(b=>'Beleg '+b.belegnr).join(', '),r.datei?'ja':'']),'klein')}<p>Summe ${E(rs.reduce((s,r)=>s+ +r.betrag,0))} · offen ${E(rs.filter(r=>!r.bezahlt_am).reduce((s,r)=>s+ +r.betrag,0))}</p>`)}
   if(sel.has('termine')){const ev=events().filter(e=>String(e.datum).startsWith(String(y)));out.push(`<h2>Termine ${y}</h2>${T(['Datum','Uhrzeit','Titel','Ort','Aufgaben','Anwesend'],ev.map(e=>[de(e.datum),e.zeit,e.titel,e.ort,(e.aufgaben||[]).map(a=>a.was+(a.wer?': '+a.wer:'')).join('; '),(e.anwesend||[]).map(i=>voll(S.m.get(i))).filter(Boolean).join(', ')]),'klein')}`)}
   if(sel.has('benutzer'))out.push(`<h2>Benutzer & Rollen</h2>${T(['Name','E-Mail','Rolle','Darf','Mitglied'],[...S.users.values()].map(u=>[u.anzeige,u.email,ROLLEN[u.rolle]?.n,ROLLEN[u.rolle]?.d,voll(S.m.get(u.mitglied_id))]))}`);
   if(sel.has('protokoll'))out.push(`<h2>Protokoll (letzte ${log.length} Änderungen)</h2>${T(['Zeit','Person','Aktion','Eintrag','Änderungen'],log.map(e=>[deTs(e.zeit),who(e.user_id),e.aktion,label(e),e.aktion==='gelöscht'?'':diff(e.alt,e.neu).slice(0,8).map(x=>`${FN[x.f]||x.f}: ${e.aktion==='angelegt'?'':x.v+' → '}${x.n}`).join('; ')]),'klein')}`);
@@ -516,7 +604,7 @@ function vEinstellungen(){
   <fieldset><legend>Beitragssätze €/Jahr</legend><div class="f">${ARTEN.map(a=>inp(a,'s_'+a,s[a]??'','number','step="0.01" min="0"')).join('')}</div><p class="note">Von der Vorstandschaft beschlossene Sätze. Ein individueller Beitrag am Mitglied geht vor.</p></fieldset>
   <fieldset><legend>Kassenbuch-Anfangsbestand</legend><div class="f">${inp('Stand am','anfang_datum',c.anfang_datum,'date')}${inp('Bank €','anfang_bank',c.anfang_bank,'number','step="0.01"')}${inp('Barkasse €','anfang_bar',c.anfang_bar,'number','step="0.01"')}</div><p class="note">Buchungen vor diesem Datum zählen nicht zum Bestand.</p></fieldset>
   ${hist(c,'config','1')}<div class="err" id="cerr"></div><div class="acts"><button class="pri">Einstellungen speichern</button></div></form>
-  ${can('d')?`<div class="card" style="margin-top:14px"><h3>Datensicherung</h3><p class="note" style="margin-top:0">Lädt alle Vereinsdaten als eine Datei herunter. Mach das regelmäßig (z. B. nach jeder Sitzung) und leg die Datei sicher ab – im kostenlosen Supabase-Tarif gibt es keine automatischen Sicherungen.</p><div class="acts"><button id="bak">Komplettsicherung herunterladen</button>${can('h')?'<button id="rst">Sicherung einspielen …</button><input type="file" id="rstf" accept=".json,application/json" hidden>':''}</div>${can('h')?'<p class="note">Beim Einspielen kannst du wählen, ob die Sicherung mit den aktuellen Daten zusammengeführt oder alles exakt auf ihren Stand zurückgesetzt wird. Vorher wird automatisch der aktuelle Stand gesichert.</p>':''}</div>`:''}
+  ${can('d')?`<div class="card" style="margin-top:14px"><h3>Datensicherung</h3><p class="note" style="margin-top:0">Lädt alle Vereinsdaten als eine Datei herunter. Die Beleg-Dateien der Rechnungen sind darin nicht enthalten – die bleiben im Supabase-Speicher. Mach das regelmäßig (z. B. nach jeder Sitzung) und leg die Datei sicher ab – im kostenlosen Supabase-Tarif gibt es keine automatischen Sicherungen.</p><div class="acts"><button id="bak">Komplettsicherung herunterladen</button>${can('h')?'<button id="rst">Sicherung einspielen …</button><input type="file" id="rstf" accept=".json,application/json" hidden>':''}</div>${can('h')?'<p class="note">Beim Einspielen kannst du wählen, ob die Sicherung mit den aktuellen Daten zusammengeführt oder alles exakt auf ihren Stand zurückgesetzt wird. Vorher wird automatisch der aktuelle Stand gesichert.</p>':''}</div>`:''}
   <div class="card" style="margin-top:14px"><h3>Version ${VERSION}</h3><ul class="list">${CHANGELOG.map(([v,d,t])=>`<li><span><b>Version ${v}</b> · ${esc(t)}</span><span class="note">${d}</span></li>`).join('')}</ul><p class="note">Neue Versionen werden automatisch beim nächsten Start geladen.</p></div>`;
 }
 function bindEinstellungen(){
@@ -533,7 +621,7 @@ function bindEinstellungen(){
 }
 
 /* ======== Sicherung ======== */
-const SICH_TAB=['mitglieder','bankdaten','beitraege','buchungen','termine','config','profiles','protokoll','passwoerter','passwort_freigaben'];
+const SICH_TAB=['mitglieder','bankdaten','beitraege','rechnungen','buchungen','termine','config','profiles','protokoll','passwoerter','passwort_freigaben'];
 async function sicherung(zusatz=''){
   const out={format:'vereinsverwaltung-sicherung',erstellt:new Date().toISOString(),version:VERSION,von:S.prof?.anzeige||S.me.email};
   for(const t of SICH_TAB){let all=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').range(from,from+999);if(error){toast(fehler(error));return false}all=all.concat(data);if(data.length<1000)break;from+=1000}out[t]=all}
@@ -542,9 +630,9 @@ async function sicherung(zusatz=''){
 async function restoreDialog(file){
   let d;try{d=JSON.parse(await file.text())}catch{return toast('Die Datei ist keine gültige Sicherung.')}
   if(!d||!Array.isArray(d.mitglieder))return toast('Die Datei ist keine Sicherung der Vereinsverwaltung.');
-  const n=k=>Array.isArray(d[k])?d[k].length:0,rows=[['Mitglieder','mitglieder'],['Bankdaten','bankdaten'],['Beiträge','beitraege'],['Buchungen','buchungen'],['Termine','termine'],['Benutzer-Rollen','profiles'],['Passwörter','passwoerter'],['Protokolleinträge','protokoll']];
+  const n=k=>Array.isArray(d[k])?d[k].length:0,rows=[['Mitglieder','mitglieder'],['Bankdaten','bankdaten'],['Beiträge','beitraege'],['Rechnungen','rechnungen'],['Buchungen','buchungen'],['Termine','termine'],['Benutzer-Rollen','profiles'],['Passwörter','passwoerter'],['Protokolleinträge','protokoll']];
   openDlg(`<h2>Sicherung einspielen</h2><p>Datei <b>${esc(file.name)}</b><br><span class="note">erstellt am ${esc(deTs(d.erstellt))}${d.von?' von '+esc(d.von):''}${d.version?' · Version '+esc(d.version):''}</span></p>
-  <table><tbody>${rows.map(([l,k])=>`<tr><td>${l}</td><td class="num">${n(k)} in der Sicherung</td><td class="num note">${k==='mitglieder'?S.m.size:k==='buchungen'?S.b.size:k==='termine'?S.t.size:k==='passwoerter'?S.pw.size:k==='profiles'?S.users.size:k==='bankdaten'?S.bank.size:k==='beitraege'?S.z.size:'–'} jetzt</td></tr>`).join('')}</tbody></table>
+  <table><tbody>${rows.map(([l,k])=>`<tr><td>${l}</td><td class="num">${n(k)} in der Sicherung</td><td class="num note">${k==='mitglieder'?S.m.size:k==='buchungen'?S.b.size:k==='rechnungen'?S.r.size:k==='termine'?S.t.size:k==='passwoerter'?S.pw.size:k==='profiles'?S.users.size:k==='bankdaten'?S.bank.size:k==='beitraege'?S.z.size:'–'} jetzt</td></tr>`).join('')}</tbody></table>
   <form id="rsf"><fieldset><legend>Wie einspielen?</legend>
    <label class="chk" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><input type="radio" name="modus" value="merge" checked style="width:20px;height:20px;margin-top:2px"><span><b>Zusammenführen</b> (empfohlen)<br><span class="note">Fehlendes wird ergänzt, Geändertes auf den Stand der Sicherung gebracht. Was seitdem neu eingetragen wurde, bleibt erhalten.</span></span></label>
    <label class="chk" style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="modus" value="exakt" style="width:20px;height:20px;margin-top:2px"><span><b>Exakt zurücksetzen</b><br><span class="note">Danach ist alles genau wie in der Sicherung. <b>Alles, was seit der Sicherung neu eingetragen wurde, wird gelöscht.</b></span></span></label></fieldset>
@@ -612,7 +700,7 @@ function vLogin(msg){
 function vWarten(){return rolle()==='gesperrt'?'<div class="card empty"><b>Dein Zugang ist gesperrt</b>Wende dich an den Host.</div>':`<div class="card empty"><b>Noch nicht freigeschaltet</b>Dein Konto (${esc(S.me.email)}) ist angelegt, der Host muss dir aber noch eine Rolle geben.<br><br><button id="wr">Erneut prüfen</button></div>`}
 
 /* ======== Router ======== */
-const VIEWS={uebersicht:[vUebersicht,bindUebersicht],mitglieder:[vMitglieder,bindMitglieder],beitraege:[vBeitraege,bindBeitraege],kasse:[vKasse,bindKasse],termine:[vTermine,bindTermine],passwoerter:[vPasswoerter,bindPasswoerter],protokoll:[vProtokoll,bindProtokoll],einstellungen:[vEinstellungen,bindEinstellungen],benutzer:[vBenutzer,bindBenutzer]};
+const VIEWS={uebersicht:[vUebersicht,bindUebersicht],mitglieder:[vMitglieder,bindMitglieder],beitraege:[vBeitraege,bindBeitraege],kasse:[vKasse,bindKasse],rechnungen:[vRechnungen,bindRechnungen],termine:[vTermine,bindTermine],passwoerter:[vPasswoerter,bindPasswoerter],protokoll:[vProtokoll,bindProtokoll],einstellungen:[vEinstellungen,bindEinstellungen],benutzer:[vBenutzer,bindBenutzer]};
 let cur='';
 function render(fromData){
   if(!S.me)return;
