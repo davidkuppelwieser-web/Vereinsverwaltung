@@ -96,17 +96,17 @@ details.hist{margin-top:14px;font-size:14px;color:var(--mute)}details.hist summa
 const SUPABASE_URL='https://fbkozaodgrdqqjvpavod.supabase.co';
 const SUPABASE_KEY='sb_publishable_mzTgWk82_WirPKebrblOSA_zukn_X2Y';
 const DASHBOARD='https://supabase.com/dashboard/project/fbkozaodgrdqqjvpavod/auth/users';
-const VERSION='2.0',CHANGELOG=[['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
+const VERSION='2.1',CHANGELOG=[['2.1','Dezember 2026','Jugendmitglieder, Newsletter-Einwilligung, Filter für Fotos/Newsletter, Häkchen „eingezogen“ mit Vorjahr bei den Beiträgen'],['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
 /* ======== Grundlagen ======== */
-const ARTEN=['Aktiv','Fördermitglied','Passiv','Ehrenmitglied'];
+const ARTEN=['Aktiv','Jugendmitglied','Fördermitglied','Passiv','Ehrenmitglied'];
 const BEREICHE=['Ideeller Bereich','Vermögensverwaltung','Zweckbetrieb','Wirtschaftl. Geschäftsbetrieb'];
 const KAT=['Mitgliedsbeiträge','Spenden','Veranstaltungen','Getränke & Verpflegung','Material','Versicherung','Bankgebühren','Zuschüsse','Sonstiges'];
 const ROLLEN={host:{n:'Host',a:'mbktepdh',d:'alles, inkl. Benutzerverwaltung'},vorstand:{n:'Vorstand',a:'mbktepd',d:'alles außer Benutzerverwaltung'},kasse:{n:'Kasse',a:'bkre',d:'Beiträge, Kasse, Bankdaten, Einstellungen'},schrift:{n:'Schriftführung',a:'mtr',d:'Mitglieder (ohne Bankdaten) und Termine'},lesen:{n:'Nur lesen',a:'r',d:'sieht alles außer Bankdaten und Protokoll'},gesperrt:{n:'Gesperrt',a:'',d:'kein Zugang'},keine:{n:'Nicht freigeschaltet',a:'',d:'wartet auf Freigabe'}};
 /* Rechte: m=Mitglieder schreiben, b=Bankdaten, k=Kasse/Beiträge, t=Termine, e=Einstellungen, p=Protokoll, d=Datensicherung, h=Benutzer */
 const S={me:null,prof:null,m:new Map(),bank:new Map(),z:new Map(),b:new Map(),t:new Map(),cfg:{},users:new Map(),log:null};
-const UI={q:'',art:'',status:'aktiv',jahr:new Date().getFullYear(),kjahr:new Date().getFullYear(),sepaDat:'',sepaZweck:'',tAlt:false,lq:'',lu:'',lb:''};
+const UI={q:'',art:'',status:'aktiv',foto:'',news:'',bf:'',jahr:new Date().getFullYear(),kjahr:new Date().getFullYear(),sepaDat:'',sepaZweck:'',tAlt:false,lq:'',lu:'',lb:''};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),E=n=>eur.format(+n||0),r2=n=>Math.round((+n||0)*100)/100;
@@ -147,7 +147,8 @@ async function loadAll(){
   S.prof=S.users.get(S.me.id)||S.prof;
 }
 let busy=false;
-async function refresh(){if(busy||!S.me||!hasAccess())return;try{await loadAll();S.log=null;render(true)}catch(e){toast(fehler(e))}}
+let curY=new Date().getFullYear();
+async function refresh(){const ny=new Date().getFullYear();if(ny!==curY){if(UI.jahr===curY)UI.jahr=ny;if(UI.kjahr===curY)UI.kjahr=ny;UI.sepaZweck='';curY=ny}if(busy||!S.me||!hasAccess())return;try{await loadAll();S.log=null;render(true)}catch(e){toast(fehler(e))}}
 async function run(p,ok){busy=true;try{const r=await p;if(r?.error)throw r.error;if(ok)toast(ok);return r}catch(e){toast(fehler(e));throw e}finally{busy=false;await refresh()}}
 
 /* ======== Dialoge ======== */
@@ -163,7 +164,7 @@ const inp=(label,n,v,type='text',extra='')=>`<label>${label}<input name="${n}" t
 function lock(d,area){if(can(area))return;d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad]').forEach(b=>b.remove())}
 
 /* ======== Verlauf / Protokoll ======== */
-const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
+const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',newsletter:'Newsletter',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
 const TAB={mitglieder:'Mitglieder',bankdaten:'Bankdaten',beitraege:'Beiträge',buchungen:'Kasse',termine:'Termine',config:'Einstellungen',profiles:'Benutzer'};
 const show=(k,v)=>{if(v==null||v==='')return'–';if(k==='iban')return'•••• '+String(v).slice(-4);if(k==='anwesend')return`${v.length} Personen`;if(k==='aufgaben')return v.map(a=>a.was+(a.wer?': '+a.wer:'')).join(', ').slice(0,90)||'–';if(k==='rolle')return ROLLEN[v]?.n||v;if(k==='mitglied_id')return voll(S.m.get(v))||'–';if(typeof v==='boolean')return v?'ja':'nein';if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return de(v);if(['betrag','beitrag','anfang_bank','anfang_bar'].includes(k))return E(v);if(typeof v==='object')return JSON.stringify(v).slice(0,70);return String(v).slice(0,70)};
 function diff(a,n){a=a||{};n=n||{};const r=[];for(const k of new Set([...Object.keys(a),...Object.keys(n)])){if(k==='id'||/^(angelegt|geaendert)_/.test(k))continue;if(JSON.stringify(a[k]??'')!==JSON.stringify(n[k]??''))r.push({f:k,v:show(k,a[k]),n:show(k,n[k])})}return r}
@@ -190,38 +191,44 @@ const bindUebersicht=()=>{$('#rf').onclick=()=>refresh().then(()=>toast('Aktuali
 
 /* ======== Mitglieder ======== */
 function vMitglieder(){
-  const q=UI.q.toLowerCase(),ms=members().filter(m=>(!UI.art||m.art===UI.art)&&(UI.status==='alle'||(UI.status==='aktiv')===aktiv(m))&&(!q||[m.vorname,m.nachname,m.ort,m.email,m.funktion,m.nr].join(' ').toLowerCase().includes(q)));
+  const q=UI.q.toLowerCase(),jn=(f,v)=>!f||(f==='ja')===!!v,ms=members().filter(m=>(!UI.art||m.art===UI.art)&&(UI.status==='alle'||(UI.status==='aktiv')===aktiv(m))&&jn(UI.foto,m.foto)&&jn(UI.news,m.newsletter)&&(!q||[m.vorname,m.nachname,m.ort,m.email,m.funktion,m.nr].join(' ').toLowerCase().includes(q)));
   const zst=m=>{if(m.zahlweise!=='SEPA')return `<span class="tag">${esc(m.zahlweise)}</span>`;if(!can('b'))return'<span class="tag">SEPA</span>';const b=S.bank.get(m.id);return b?.iban&&b?.mandat&&b?.mandat_datum?'<span class="tag ok">SEPA</span>':'<span class="tag warn">Mandat fehlt</span>'};
   return `<div class="bar"><h2>Mitglieder</h2><input id="q" type="search" placeholder="Suchen …" value="${esc(UI.q)}" aria-label="Suchen">
    <select id="fart" aria-label="Mitgliedsart"><option value="">Alle Arten</option>${ARTEN.map(a=>`<option${a===UI.art?' selected':''}>${a}</option>`).join('')}</select>
    <select id="fst" aria-label="Status"><option value="aktiv"${UI.status==='aktiv'?' selected':''}>Aktuelle</option><option value="aus"${UI.status==='aus'?' selected':''}>Ausgetreten</option><option value="alle"${UI.status==='alle'?' selected':''}>Alle</option></select>
-   <button id="mcsv">CSV</button><button class="pri" id="mneu"${dis('m')}>+ Mitglied</button></div>
-  <div class="card">${S.m.size?(ms.length?`<table class="stack"><thead><tr><th>Nr.</th><th>Name</th><th>Art</th><th>Funktion</th><th>Ort</th><th>Eintritt</th><th class="num">Beitrag</th><th>Zahlung</th></tr></thead><tbody>${ms.map(m=>`<tr class="click" data-id="${esc(m.id)}"><td>${esc(m.nr)}</td><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.funktion||'')}</td><td>${esc(m.ort||'')}</td><td>${esc(de(m.eintritt))}</td><td class="num">${E(satz(m))}</td><td>${zst(m)}</td></tr>`).join('')}</tbody></table><p class="note">${ms.length} von ${S.m.size} Einträgen</p>`:'<div class="empty"><b>Keine Treffer</b>Suche oder Filter anpassen.</div>'):`<div class="empty"><b>Noch keine Mitglieder</b>Leg das erste Mitglied an.</div>`}</div>`;
+   <select id="ffoto" aria-label="Fotos"><option value="">Fotos: alle</option><option value="ja"${UI.foto==='ja'?' selected':''}>Fotos: zugestimmt</option><option value="nein"${UI.foto==='nein'?' selected':''}>Fotos: nicht zugestimmt</option></select>
+   <select id="fnews" aria-label="Newsletter"><option value="">Newsletter: alle</option><option value="ja"${UI.news==='ja'?' selected':''}>Newsletter: ja</option><option value="nein"${UI.news==='nein'?' selected':''}>Newsletter: nein</option></select>
+   <button id="mmail" title="E-Mail-Adressen der angezeigten Mitglieder mit Newsletter kopieren">Newsletter-Adressen</button><button id="mcsv">CSV</button><button class="pri" id="mneu"${dis('m')}>+ Mitglied</button></div>
+  <div class="card">${S.m.size?(ms.length?`<table class="stack"><thead><tr><th>Nr.</th><th>Name</th><th>Art</th><th>Funktion</th><th>Ort</th><th>Eintritt</th><th class="num">Beitrag</th><th>Zahlung</th><th>Fotos</th><th>Newsletter</th></tr></thead><tbody>${ms.map(m=>`<tr class="click" data-id="${esc(m.id)}"><td>${esc(m.nr)}</td><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.funktion||'')}</td><td>${esc(m.ort||'')}</td><td>${esc(de(m.eintritt))}</td><td class="num">${E(satz(m))}</td><td>${zst(m)}</td><td>${m.foto?'<span class="tag ok">ja</span>':'<span class="tag">nein</span>'}</td><td>${m.newsletter?'<span class="tag ok">ja</span>':'<span class="tag">nein</span>'}</td></tr>`).join('')}</tbody></table><p class="note">${ms.length} von ${S.m.size} Einträgen · ${ms.filter(m=>m.foto).length} mit Foto-Einwilligung · ${ms.filter(m=>m.newsletter).length} mit Newsletter</p>`:'<div class="empty"><b>Keine Treffer</b>Suche oder Filter anpassen.</div>'):`<div class="empty"><b>Noch keine Mitglieder</b>Leg das erste Mitglied an.</div>`}</div>`;
 }
 function bindMitglieder(){
   const q=$('#q');q.oninput=()=>{UI.q=q.value;const p=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   $('#fart').onchange=e=>{UI.art=e.target.value;render()};$('#fst').onchange=e=>{UI.status=e.target.value;render()};
+  $('#ffoto').onchange=e=>{UI.foto=e.target.value;render()};$('#fnews').onchange=e=>{UI.news=e.target.value;render()};
+  $('#mmail').onclick=()=>{const q=UI.q.toLowerCase(),jn=(f,v)=>!f||(f==='ja')===!!v;const ad=[...new Set(members().filter(m=>m.newsletter&&m.email&&aktiv(m)&&(!UI.art||m.art===UI.art)&&jn(UI.foto,m.foto)&&(!q||[m.vorname,m.nachname,m.ort,m.email,m.funktion,m.nr].join(' ').toLowerCase().includes(q))).map(m=>m.email.trim()))];
+    if(!ad.length)return toast('Keine Newsletter-Empfänger mit E-Mail-Adresse');navigator.clipboard.writeText(ad.join('; ')).then(()=>toast(`${ad.length} Adressen kopiert – in Outlook ins BCC-Feld einfügen`),()=>toast('Kopieren nicht möglich'))};
   $('#mneu').onclick=()=>editMember();
-  $('#mcsv').onclick=()=>{const head=['Nr','Nachname','Vorname','Geburtsdatum','Straße','PLZ','Ort','E-Mail','Telefon','Art','Funktion','Eintritt','Austritt','Beitrag','Zahlweise'],bh=can('b')?['Kontoinhaber','IBAN','BIC','Mandatsreferenz','Mandat vom']:[];
-    download(`Mitglieder_${today()}.csv`,csv([[...head,...bh],...members().map(m=>{const b=S.bank.get(m.id)||{};return[m.nr,m.nachname,m.vorname,de(m.geburt),m.strasse,m.plz,m.ort,m.email,m.tel,m.art,m.funktion,de(m.eintritt),de(m.austritt),String(satz(m)).replace('.',','),m.zahlweise,...(can('b')?[b.inhaber,ibanFmt(b.iban),b.bic,b.mandat,de(b.mandat_datum)]:[])]})]),'text/csv')};
+  $('#mcsv').onclick=()=>{const head=['Nr','Nachname','Vorname','Geburtsdatum','Straße','PLZ','Ort','E-Mail','Telefon','Art','Funktion','Eintritt','Austritt','Beitrag','Zahlweise','Fotos','Newsletter'],bh=can('b')?['Kontoinhaber','IBAN','BIC','Mandatsreferenz','Mandat vom']:[];
+    download(`Mitglieder_${today()}.csv`,csv([[...head,...bh],...members().map(m=>{const b=S.bank.get(m.id)||{};return[m.nr,m.nachname,m.vorname,de(m.geburt),m.strasse,m.plz,m.ort,m.email,m.tel,m.art,m.funktion,de(m.eintritt),de(m.austritt),String(satz(m)).replace('.',','),m.zahlweise,m.foto?'ja':'nein',m.newsletter?'ja':'nein',...(can('b')?[b.inhaber,ibanFmt(b.iban),b.bic,b.mandat,de(b.mandat_datum)]:[])]})]),'text/csv')};
   document.querySelectorAll('tr.click[data-id]').forEach(tr=>tr.onclick=()=>editMember(tr.dataset.id));
 }
 function editMember(id){
   const neu=!id,nr=neu?Math.max(0,...members().map(m=>+m.nr||0))+1:null,m=neu?{nr,art:'Aktiv',zahlweise:'SEPA',eintritt:today()}:{...S.m.get(id)},b=(id&&S.bank.get(id))||{},pre=S.cfg.praefix||'LJBE';
-  const bankF=can('b')?`<fieldset><legend>Bankverbindung & SEPA-Mandat</legend><div class="f">${inp('Kontoinhaber (leer = Mitglied)','inhaber',b.inhaber)}${inp('IBAN','iban',b.iban?ibanFmt(b.iban):'','text','autocomplete="off" spellcheck="false"')}${inp('BIC (optional)','bic',b.bic,'text','autocomplete="off"')}${inp('Mandatsreferenz','mandat',b.mandat||(neu?`${pre}-${String(nr).padStart(4,'0')}`:''),'text','maxlength="35"')}${inp('Mandat unterschrieben am','mandat_datum',b.mandat_datum,'date')}</div></fieldset>`:'<p class="note">Bankdaten sehen nur Host, Vorstand und Kasse.</p>';
+  const bankF=can('b')?`<fieldset class="bank"><legend>Bankverbindung & SEPA-Mandat</legend><div class="f">${inp('Kontoinhaber (leer = Mitglied)','inhaber',b.inhaber)}${inp('IBAN','iban',b.iban?ibanFmt(b.iban):'','text','autocomplete="off" spellcheck="false"')}${inp('BIC (optional)','bic',b.bic,'text','autocomplete="off"')}${inp('Mandatsreferenz','mandat',b.mandat||(neu?`${pre}-${String(nr).padStart(4,'0')}`:''),'text','maxlength="35"')}${inp('Mandat unterschrieben am','mandat_datum',b.mandat_datum,'date')}</div></fieldset>`:'<p class="note">Bankdaten sehen nur Host, Vorstand und Kasse.</p>';
   openDlg(`<h2>${neu?'Neues Mitglied':esc(voll(m))}</h2><form id="mf"><div class="f">${inp('Mitgliedsnr.','nr',m.nr,'number','min="1" required')}${inp('Vorname','vorname',m.vorname,'text','required autocomplete="off"')}${inp('Nachname','nachname',m.nachname,'text','required autocomplete="off"')}${inp('Geburtsdatum','geburt',m.geburt,'date')}
   ${inp('Straße, Nr.','strasse',m.strasse)}${inp('PLZ','plz',m.plz,'text','inputmode="numeric"')}${inp('Ort','ort',m.ort)}${inp('E-Mail','email',m.email,'email')}${inp('Telefon','tel',m.tel,'tel')}</div>
   <fieldset><legend>Mitgliedschaft</legend><div class="f"><label>Art${sel('art',ARTEN,m.art)}</label>${inp('Funktion (z. B. Kassier)','funktion',m.funktion)}${inp('Eintritt','eintritt',m.eintritt,'date')}${inp('Austritt','austritt',m.austritt,'date')}
-  ${inp('Beitrag €/Jahr (leer = Satz der Art)','beitrag',m.beitrag,'number','step="0.01" min="0"')}<label>Zahlweise${sel('zahlweise',['SEPA','Überweisung','Bar'],m.zahlweise)}</label><label class="chk"><input type="checkbox" name="foto"${m.foto?' checked':''}> Einwilligung Fotos/Veröffentlichung</label></div></fieldset>
+  ${inp('Beitrag €/Jahr (leer = Satz der Art)','beitrag',m.beitrag,'number','step="0.01" min="0"')}<label>Zahlweise${sel('zahlweise',['SEPA','Überweisung','Bar'],m.zahlweise)}</label></div></fieldset>
+  <fieldset><legend>Einwilligungen</legend><div class="f"><label class="chk"><input type="checkbox" name="foto"${m.foto?' checked':''}> Fotos/Veröffentlichung zugestimmt</label><label class="chk"><input type="checkbox" name="newsletter"${m.newsletter?' checked':''}> Möchte den Newsletter</label></div></fieldset>
   ${bankF}<div class="f" style="margin-top:14px"><label class="w">Notiz<textarea name="notiz">${esc(m.notiz||'')}</textarea></label></div>
   ${neu?'':hist(S.m.get(id),'mitglieder'+(can('b')?',bankdaten':''),id)}
   <div class="err" id="merr"></div><div class="acts"><button class="pri" type="submit">Speichern</button><button type="button" id="mx">${can('m')||can('b')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="mdel">Löschen</button>'}</div></form>`,d=>{
     d.querySelector('#mx').onclick=closeDlg;bindHist(d);
-    if(!can('m')){d.querySelectorAll('#mf > .f input,#mf > fieldset:first-of-type *,#mf textarea').forEach(e=>{if(e.name)e.disabled=true});d.querySelector('#mdel')?.remove()}
+    if(!can('m')){d.querySelectorAll('#mf > .f input,#mf > fieldset:not(.bank) *,#mf textarea').forEach(e=>{if(e.name)e.disabled=true});d.querySelector('#mdel')?.remove()}
     if(!can('m')&&!can('b'))lock(d,'m');
     d.querySelector('#mdel')&&(d.querySelector('#mdel').onclick=()=>ask(`${voll(m)} endgültig löschen? Bankdaten und Beitragsstatus werden mit gelöscht. Für ausgetretene Mitglieder besser ein Austrittsdatum setzen.`,'Endgültig löschen',()=>run(sb.from('mitglieder').delete().eq('id',id),'Gelöscht')));
     d.querySelector('#mf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),er=d.querySelector('#merr');
-      const md={nr:+v.nr,vorname:v.vorname,nachname:v.nachname,geburt:nz(v.geburt),strasse:v.strasse,plz:v.plz,ort:v.ort,email:v.email,tel:v.tel,art:v.art,funktion:v.funktion,eintritt:nz(v.eintritt),austritt:nz(v.austritt),beitrag:v.beitrag===''?null:r2(v.beitrag),zahlweise:v.zahlweise,foto:!!v.foto,notiz:v.notiz};
+      const md={nr:+v.nr,vorname:v.vorname,nachname:v.nachname,geburt:nz(v.geburt),strasse:v.strasse,plz:v.plz,ort:v.ort,email:v.email,tel:v.tel,art:v.art,funktion:v.funktion,eintritt:nz(v.eintritt),austritt:nz(v.austritt),beitrag:v.beitrag===''?null:r2(v.beitrag),zahlweise:v.zahlweise,foto:!!v.foto,newsletter:!!v.newsletter,notiz:v.notiz};
       if(md.austritt&&md.eintritt&&md.austritt<md.eintritt)return er.textContent='Der Austritt liegt vor dem Eintritt.';
       let bd=null;if(can('b')){bd={inhaber:v.inhaber,iban:ibanClean(v.iban),bic:v.bic.toUpperCase().replace(/\s/g,''),mandat:v.mandat,mandat_datum:nz(v.mandat_datum)};
         if(bd.iban&&!ibanOk(bd.iban))return er.textContent='Die IBAN ist ungültig (Prüfziffer passt nicht).';
@@ -241,7 +248,15 @@ function vBeitraege(){
   <div class="grid"><div class="card kpi"><b>${E(soll)}</b><span>Soll ${y} · ${ms.length} beitragspflichtig</span></div><div class="card kpi"><b>${E(ist)}</b><span>eingegangen</span></div><div class="card kpi"><b>${E(soll-ist)}</b><span>offen · ${ms.filter(m=>!zahl(m.id,y)).length} Mitglieder</span></div></div>
   ${can('b')?`<div class="card" style="margin-top:14px"><h3>SEPA-Lastschrift ${y}</h3><p class="note">Zieht alle offenen Beiträge mit gültigem Mandat ein: ${sp.ok.length} Lastschriften über ${E(sp.ok.reduce((s,m)=>s+satz(m),0))}.${sp.fehlt.length?` ${sp.fehlt.length} SEPA-Zahler ohne vollständiges Mandat werden übersprungen.`:''}</p>
    <div class="f"><label>Fälligkeitsdatum<input type="date" id="sdat"></label><label>Verwendungszweck<input id="szweck" maxlength="120"></label></div><div class="acts"><button class="gold" id="sgo"${sp.ok.length&&can('k')?'':' disabled'}>SEPA-Datei erstellen</button></div></div>`:''}
-  <div class="card" style="margin-top:14px">${ms.length?`<table class="stack"><thead><tr><th>Name</th><th>Art</th><th>Zahlweise</th><th class="num">Beitrag</th><th>Status</th><th></th></tr></thead><tbody>${ms.map(m=>{const z=zahl(m.id,y);return `<tr><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.zahlweise)}</td><td class="num">${E(satz(m))}</td><td>${z?`<span class="tag ok">bezahlt ${esc(de(z.datum))}</span>`:'<span class="tag warn">offen</span>'}</td><td><button data-pay="${esc(m.id)}"${dis('k')}>${z?'Zurücksetzen':'Bezahlt'}</button></td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><b>Keine beitragspflichtigen Mitglieder für ${y}</b>Lege Mitglieder an und trage unter „Einstellungen“ die Beitragssätze ein.</div>`}</div>`;
+  <div class="card" style="margin-top:14px"><div class="bar" style="margin-bottom:8px"><h3 style="margin-right:auto">Eingezogen / bezahlt ${y}</h3>
+   <select id="bfz" aria-label="Zahlweise"><option value="">Alle Zahlweisen</option>${['SEPA','Überweisung','Bar'].map(z=>`<option${UI.bz===z?' selected':''}>${z}</option>`).join('')}</select>
+   <select id="bfs" aria-label="Status"><option value="">Alle</option><option value="offen"${UI.bf==='offen'?' selected':''}>Nur offene</option><option value="erledigt"${UI.bf==='erledigt'?' selected':''}>Nur erledigte</option></select></div>
+  ${ms.length?(()=>{const rows=ms.filter(m=>(!UI.bz||m.zahlweise===UI.bz)&&(!UI.bf||(UI.bf==='erledigt')===!!zahl(m.id,y)));const vj=new Set(pflichtig(y-1).map(m=>m.id));
+   return rows.length?`<table class="stack"><thead><tr><th>Name</th><th>Art</th><th>Zahlweise</th><th class="num">Beitrag</th><th>Vorjahr ${y-1}</th><th>${y}</th></tr></thead><tbody>${rows.map(m=>{const z=zahl(m.id,y),zv=zahl(m.id,y-1);
+   return `<tr><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.zahlweise)}</td><td class="num">${E(satz(m))}</td>
+    <td>${zv?`<span class="tag ok">✓ ${esc(de(zv.datum))}</span>`:vj.has(m.id)?'<span class="tag warn">offen</span>':'<span class="note">–</span>'}</td>
+    <td><label class="chk" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input type="checkbox" data-pay="${esc(m.id)}" style="width:22px;height:22px"${z?' checked':''}${dis('k')}> ${z?`${m.zahlweise==='SEPA'?'eingezogen':'bezahlt'} ${esc(de(z.datum))}`:'offen'}</label></td></tr>`}).join('')}</tbody></table>
+    <p class="note">${rows.filter(m=>zahl(m.id,y)).length} von ${rows.length} erledigt. Häkchen bei SEPA setzt „eingezogen“ mit heutigem Datum; bei Überweisung/Bar öffnet sich ein Dialog mit Kassenbuchung.</p>`:'<div class="empty"><b>Keine Einträge für diesen Filter</b></div>'})():`<div class="empty"><b>Keine beitragspflichtigen Mitglieder für ${y}</b>Lege Mitglieder an und trage unter „Einstellungen“ die Beitragssätze ein.</div>`}</div>`;
 }
 function sepaKand(){const y=UI.jahr,ms=pflichtig(y).filter(m=>m.zahlweise==='SEPA'&&!zahl(m.id,y)),ok=m=>{const b=S.bank.get(m.id);return b&&ibanOk(b.iban)&&b.mandat&&b.mandat_datum};return{ok:ms.filter(ok),fehlt:ms.filter(m=>!ok(m))}}
 function bindBeitraege(){
@@ -249,12 +264,18 @@ function bindBeitraege(){
   if($('#sdat')){$('#sdat').value=UI.sepaDat;$('#szweck').value=UI.sepaZweck;$('#sdat').oninput=e=>UI.sepaDat=e.target.value;$('#szweck').oninput=e=>UI.sepaZweck=e.target.value;$('#sgo').onclick=sepaDialog}
   $('#jahr').onchange=e=>{UI.jahr=+e.target.value;UI.sepaZweck=`Mitgliedsbeitrag ${UI.jahr}`;render()};
   $('#bcsv').onclick=()=>download(`Beitraege_${UI.jahr}.csv`,csv([['Nr','Name','Art','Zahlweise','Beitrag','Status','Bezahlt am','Betrag'],...pflichtig(UI.jahr).map(m=>{const z=zahl(m.id,UI.jahr);return[m.nr,name(m),m.art,m.zahlweise,String(satz(m)).replace('.',','),z?'bezahlt':'offen',de(z?.datum),z?String(z.betrag).replace('.',','):'']})]),'text/csv');
-  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>togglePay(b.dataset.pay));
+  $('#bfz').onchange=e=>{UI.bz=e.target.value;render()};$('#bfs').onchange=e=>{UI.bf=e.target.value;render()};
+  document.querySelectorAll('[data-pay]').forEach(b=>b.onchange=()=>quickPay(b.dataset.pay,b.checked));
 }
 const nextBeleg=d=>{const y=(d||today()).slice(0,4);return Math.max(0,...[...S.b.values()].filter(b=>(b.datum||'').startsWith(y)).map(b=>+b.belegnr||0))+1};
+async function quickPay(id,checked){
+  const m=S.m.get(id),y=UI.jahr;
+  if(!checked||m.zahlweise!=='SEPA'){render();return togglePay(id)}
+  await run(sb.from('beitraege').upsert({mitglied_id:id,jahr:y,datum:today(),betrag:satz(m),art:'SEPA'},{onConflict:'mitglied_id,jahr'}),`${voll(m)}: ${y} eingezogen`).catch(()=>{});
+}
 function togglePay(id){
   const m=S.m.get(id),y=UI.jahr,z=zahl(id,y),lbl=`Beitrag ${y} ${voll(m)}`;
-  if(z)return ask(`Zahlung ${y} von ${voll(m)} zurücksetzen? Eine zugehörige Kassenbuchung bleibt bestehen und muss ggf. separat gelöscht werden.`,'Zurücksetzen',()=>run(sb.from('beitraege').delete().eq('id',z.id),'Zurückgesetzt'));
+  if(z)return ask(`Häkchen ${y} bei ${voll(m)} entfernen? Eine zugehörige Kassenbuchung bleibt bestehen und muss ggf. separat gelöscht werden.`,'Zurücksetzen',()=>run(sb.from('beitraege').delete().eq('id',z.id),'Zurückgesetzt'));
   openDlg(`<h2>${esc(lbl)}</h2><form id="pf"><div class="f">${inp('Bezahlt am','datum',today(),'date','required')}${inp('Betrag €','betrag',satz(m),'number','step="0.01" min="0" required')}<label>Konto${sel('konto',['Bank','Bar'],m.zahlweise==='Bar'?'Bar':'Bank')}</label><label class="chk"><input type="checkbox" name="buchen" checked> Im Kassenbuch verbuchen</label></div><div class="err" id="perr"></div><div class="acts"><button class="pri">Speichern</button><button type="button" id="px">Abbrechen</button></div></form>`,d=>{
     d.querySelector('#px').onclick=closeDlg;
     d.querySelector('#pf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target);busy=true;
