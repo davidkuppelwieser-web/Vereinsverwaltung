@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landjugend Vereinsverwaltung</title>
+<meta name="theme-color" content="#1e5631">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Landjugend Baar-Ebenhausen · Vereinsverwaltung · eigenständige Version (Supabase) */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0e1711);--sheet:light-dark(#ffffff,#16231a);--ink:light-dark(#18231b,#e6efe8);--mute:light-dark(#5b6a5f,#9fb3a5);--line:light-dark(#dce3dc,#2a3a2f);--green:#1e5631;--green2:light-dark(#2c7a46,#5fbf7f);--gold:#e2a72e;--red:light-dark(#b3261e,#ff8a80);--soft:light-dark(#f4f7f3,#1b2b20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-weight:600}
+button.pri{background:var(--green);border-color:var(--green);color:#fff}button.gold{background:var(--gold);border-color:var(--gold);color:#1b1404}
+button.del{color:var(--red)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{background:var(--green);color:#fff;padding:18px max(4vw,16px) 0}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.brand svg{width:46px;height:46px;flex:none}
+.brand h1{font-size:clamp(22px,3.2vw,32px)}.brand small{display:block;font-size:15px;opacity:.85;font-weight:400}
+.brand .sp{flex:1}
+#who{background:rgba(255,255,255,.12);border:0;color:#fff;font-size:14px;min-height:36px;border-radius:20px;display:none}
+nav{display:flex;gap:4px;max-width:1240px;margin:16px auto 0;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.85}
+nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}nav a[hidden]{display:none}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:30px;margin-right:auto}
+.bar input,.bar select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--sheet)}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.kpi b{display:block;font-size:clamp(28px,4vw,38px);line-height:1.05;color:var(--green2)}.kpi span{color:var(--mute);font-size:15px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:14px}
+.card h3{font-size:21px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:13px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.ok{background:light-dark(#e3f3e8,#1d3a26);border-color:transparent;color:var(--green2)}
+.tag.warn{background:light-dark(#fdf0d5,#3a2e12);border-color:transparent;color:light-dark(#7a5300,#f3c766)}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.note{color:var(--mute);font-size:14px}.pos{color:var(--green2)}.neg{color:var(--red)}
+.list{list-style:none;margin:0;padding:0}.list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between}
+.when{font-weight:700;font-size:17px;color:var(--green2);white-space:nowrap}
+.log{list-style:none;margin:0;padding:0}.log li{padding:10px 0;border-bottom:1px solid var(--line)}
+.log .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.log time{color:var(--mute);font-size:14px;white-space:nowrap}
+.log .d{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:14px}.log .d s{color:var(--red)}.log .d ins{text-decoration:none;color:var(--green2)}
+.modal{position:fixed;inset:0;background:rgba(5,15,8,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:20}
+.modal.open{display:flex}
+.dlg{background:var(--sheet);border-radius:16px;width:min(760px,100%);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h2{font-size:26px;margin-bottom:14px}
+.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}.f label.w{grid-column:1/-1}
+.f input,.f select,.f textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:80px;resize:vertical}
+.f .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.f .chk input{min-height:auto;width:20px;height:20px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0 0;padding:12px 14px 14px}legend{font-weight:600;padding:0 6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acts .sp{flex:1}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:8px}
+textarea.code{width:100%;min-height:200px;font:13px/1.4 Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+details.hist{margin-top:14px;font-size:14px;color:var(--mute)}details.hist summary{cursor:pointer;min-height:32px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}#toast.on{opacity:1}
+.login{max-width:420px;margin:8vh auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar h2{font-size:24px;width:100%}}
+@media print{.top,.bar button,.bar select,.bar input{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#e2a72e"/><path d="M24 40V13" stroke="#1e5631" stroke-width="1.8" stroke-linecap="round"/><g fill="#1e5631"><ellipse cx="19" cy="17.5" rx="2.5" ry="4.6" transform="rotate(-38 19 17.5)"/><ellipse cx="29" cy="17.5" rx="2.5" ry="4.6" transform="rotate(38 29 17.5)"/><ellipse cx="19" cy="25" rx="2.5" ry="4.6" transform="rotate(-38 19 25)"/><ellipse cx="29" cy="25" rx="2.5" ry="4.6" transform="rotate(38 29 25)"/><ellipse cx="19" cy="32.5" rx="2.5" ry="4.6" transform="rotate(-38 19 32.5)"/><ellipse cx="29" cy="32.5" rx="2.5" ry="4.6" transform="rotate(38 29 32.5)"/><ellipse cx="24" cy="10.5" rx="2.2" ry="4.1"/></g></svg>
+    <div><h1 id="vname">Landjugend Baar-Ebenhausen</h1><small>Vereinsverwaltung</small></div>
+    <span class="sp"></span>
+    <button id="who" type="button" title="Mein Konto"></button>
+  </div>
+  <nav id="nav" hidden>
+    <a href="#uebersicht">Übersicht</a><a href="#mitglieder">Mitglieder</a><a href="#beitraege">Beiträge</a><a href="#kasse">Kasse</a><a href="#termine">Termine</a><a href="#protokoll" id="navP">Protokoll</a><a href="#einstellungen">Einstellungen</a><a href="#benutzer" id="navB">Benutzer</a>
+  </nav>
+</header>
+<main><section id="view"><div class="empty"><b>Lade …</b></div></section></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+/* ======== Verbindung ======== */
+const SUPABASE_URL='https://fbkozaodgrdqqjvpavod.supabase.co';
+const SUPABASE_KEY='sb_publishable_mzTgWk82_WirPKebrblOSA_zukn_X2Y';
+const DASHBOARD='https://supabase.com/dashboard/project/fbkozaodgrdqqjvpavod/auth/users';
+const VERSION='2.0',CHANGELOG=[['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+
+/* ======== Grundlagen ======== */
+const ARTEN=['Aktiv','Fördermitglied','Passiv','Ehrenmitglied'];
+const BEREICHE=['Ideeller Bereich','Vermögensverwaltung','Zweckbetrieb','Wirtschaftl. Geschäftsbetrieb'];
+const KAT=['Mitgliedsbeiträge','Spenden','Veranstaltungen','Getränke & Verpflegung','Material','Versicherung','Bankgebühren','Zuschüsse','Sonstiges'];
+const ROLLEN={host:{n:'Host',a:'mbktepdh',d:'alles, inkl. Benutzerverwaltung'},vorstand:{n:'Vorstand',a:'mbktepd',d:'alles außer Benutzerverwaltung'},kasse:{n:'Kasse',a:'bkre',d:'Beiträge, Kasse, Bankdaten, Einstellungen'},schrift:{n:'Schriftführung',a:'mtr',d:'Mitglieder (ohne Bankdaten) und Termine'},lesen:{n:'Nur lesen',a:'r',d:'sieht alles außer Bankdaten und Protokoll'},gesperrt:{n:'Gesperrt',a:'',d:'kein Zugang'},keine:{n:'Nicht freigeschaltet',a:'',d:'wartet auf Freigabe'}};
+/* Rechte: m=Mitglieder schreiben, b=Bankdaten, k=Kasse/Beiträge, t=Termine, e=Einstellungen, p=Protokoll, d=Datensicherung, h=Benutzer */
+const S={me:null,prof:null,m:new Map(),bank:new Map(),z:new Map(),b:new Map(),t:new Map(),cfg:{},users:new Map(),log:null};
+const UI={q:'',art:'',status:'aktiv',jahr:new Date().getFullYear(),kjahr:new Date().getFullYear(),sepaDat:'',sepaZweck:'',tAlt:false,lq:'',lu:'',lb:''};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),E=n=>eur.format(+n||0),r2=n=>Math.round((+n||0)*100)/100;
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>iso(new Date());
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const de=s=>{const d=pd(s);return d?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):''};
+const deShort=s=>{const d=pd(s);return d?d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}):''};
+const deTs=t=>t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const nz=v=>v===''||v==null?null:v;
+const name=m=>`${m.nachname||''}, ${m.vorname||''}`.replace(/^, |, $/,''),voll=m=>`${m?.vorname||''} ${m?.nachname||''}`.trim();
+const aktiv=(m,st=today())=>!(m.austritt&&m.austritt<=st)&&(!m.eintritt||m.eintritt<=st);
+const satz=m=>m.beitrag!=null&&m.beitrag!==''?+m.beitrag:+(S.cfg.saetze?.[m.art]??0);
+const zahl=(mid,y)=>S.z.get(mid+'|'+y);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)};
+const ibanClean=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
+const ibanOk=s=>{s=ibanClean(s);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s))return false;const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let x=0;for(const ch of r)x=(x*10+ +ch)%97;return x===1};
+const ibanFmt=s=>ibanClean(s).replace(/(.{4})/g,'$1 ').trim();
+const list=(map,fn)=>[...map.values()].sort(fn);
+const members=()=>list(S.m,(a,b)=>name(a).localeCompare(name(b),'de'));
+const bookings=()=>list(S.b,(a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.belegnr||0)-(b.belegnr||0));
+const events=()=>list(S.t,(a,b)=>(a.datum+(a.zeit||'')).localeCompare(b.datum+(b.zeit||'')));
+const rolle=()=>S.prof?.rolle||'keine';
+const can=a=>(ROLLEN[rolle()]?.a||'').includes(a);
+const hasAccess=()=>!['keine','gesperrt'].includes(rolle());
+const dis=a=>can(a)?'':' disabled title="Keine Berechtigung"';
+const who=id=>{if(!id)return'System';const u=S.users.get(id);return u?(u.anzeige||u.email):(id===S.me?.id?(S.prof?.anzeige||S.me.email):'Ehemaliger Benutzer')};
+function download(filename,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+
+/* ======== Daten laden & speichern ======== */
+const fehler=e=>{const m=e?.message||String(e);if(e?.code==='23505')return'Dieser Wert ist schon vergeben (z. B. Mitgliedsnummer).';if(/row-level security|permission/i.test(m))return'Dafür hast du keine Berechtigung.';if(/Failed to fetch|NetworkError/i.test(m))return'Keine Verbindung zum Server.';return m};
+async function loadAll(){
+  const q=t=>sb.from(t).select('*');
+  const [m,bk,z,b,t,c,u]=await Promise.all([q('mitglieder'),can('b')?q('bankdaten'):Promise.resolve({data:[]}),q('beitraege'),q('buchungen'),q('termine'),sb.from('config').select('*').eq('id',1).maybeSingle(),q('profiles')]);
+  for(const r of [m,bk,z,b,t,c,u])if(r.error)throw r.error;
+  S.m=new Map(m.data.map(r=>[r.id,r]));S.bank=new Map(bk.data.map(r=>[r.mitglied_id,r]));S.z=new Map(z.data.map(r=>[r.mitglied_id+'|'+r.jahr,r]));
+  S.b=new Map(b.data.map(r=>[r.id,r]));S.t=new Map(t.data.map(r=>[r.id,r]));S.cfg=c.data||{};S.users=new Map(u.data.map(r=>[r.id,r]));
+  S.prof=S.users.get(S.me.id)||S.prof;
+}
+let busy=false;
+async function refresh(){if(busy||!S.me||!hasAccess())return;try{await loadAll();S.log=null;render(true)}catch(e){toast(fehler(e))}}
+async function run(p,ok){busy=true;try{const r=await p;if(r?.error)throw r.error;if(ok)toast(ok);return r}catch(e){toast(fehler(e));throw e}finally{busy=false;await refresh()}}
+
+/* ======== Dialoge ======== */
+const modal=$('#modal'),dlg=$('#dlg');
+function openDlg(html,on){dlg.innerHTML=html;modal.classList.add('open');on?.(dlg);setTimeout(()=>dlg.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button')?.focus(),30)}
+function closeDlg(){modal.classList.remove('open');dlg.innerHTML=''}
+modal.addEventListener('click',e=>{if(e.target===modal)closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeDlg()});
+function ask(text,yes,fn){openDlg(`<h2>Bist du sicher?</h2><p>${esc(text)}</p><div class="acts"><button class="pri" id="y">${esc(yes)}</button><button id="n">Abbrechen</button></div>`,d=>{d.querySelector('#n').onclick=closeDlg;d.querySelector('#y').onclick=async()=>{try{await fn()}catch{}closeDlg()}})}
+const formData=f=>{const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:el.value.trim()}return o};
+const sel=(n,opts,v)=>`<select name="${n}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const inp=(label,n,v,type='text',extra='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(v??'')}" ${extra}></label>`;
+function lock(d,area){if(can(area))return;d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad]').forEach(b=>b.remove())}
+
+/* ======== Verlauf / Protokoll ======== */
+const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
+const TAB={mitglieder:'Mitglieder',bankdaten:'Bankdaten',beitraege:'Beiträge',buchungen:'Kasse',termine:'Termine',config:'Einstellungen',profiles:'Benutzer'};
+const show=(k,v)=>{if(v==null||v==='')return'–';if(k==='iban')return'•••• '+String(v).slice(-4);if(k==='anwesend')return`${v.length} Personen`;if(k==='aufgaben')return v.map(a=>a.was+(a.wer?': '+a.wer:'')).join(', ').slice(0,90)||'–';if(k==='rolle')return ROLLEN[v]?.n||v;if(k==='mitglied_id')return voll(S.m.get(v))||'–';if(typeof v==='boolean')return v?'ja':'nein';if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return de(v);if(['betrag','beitrag','anfang_bank','anfang_bar'].includes(k))return E(v);if(typeof v==='object')return JSON.stringify(v).slice(0,70);return String(v).slice(0,70)};
+function diff(a,n){a=a||{};n=n||{};const r=[];for(const k of new Set([...Object.keys(a),...Object.keys(n)])){if(k==='id'||/^(angelegt|geaendert)_/.test(k))continue;if(JSON.stringify(a[k]??'')!==JSON.stringify(n[k]??''))r.push({f:k,v:show(k,a[k]),n:show(k,n[k])})}return r}
+function label(e){const r=e.neu||e.alt||{};switch(e.tabelle){case'mitglieder':return'Mitglied '+voll(r);case'bankdaten':return'Bankdaten '+(voll(S.m.get(r.mitglied_id))||'');case'beitraege':return`Beitrag ${r.jahr} ${voll(S.m.get(r.mitglied_id))}`;case'buchungen':return`Beleg ${r.belegnr??''} ${r.text||''}`;case'termine':return'Termin '+(r.titel||'');case'config':return'Einstellungen';case'profiles':return'Benutzer '+(r.anzeige||r.email||'');default:return e.tabelle}}
+const logLi=e=>{const d=e.aktion==='gelöscht'?[]:diff(e.alt,e.neu);return `<li><div class="h"><time>${esc(deTs(e.zeit))}</time><b>${esc(who(e.user_id))}</b><span>${esc(e.aktion)}</span><span>${esc(label(e))}</span></div>${d.length?`<div class="d">${d.slice(0,15).map(x=>`${esc(FN[x.f]||x.f)}: ${e.aktion==='angelegt'?'':`<s>${esc(x.v)}</s> → `}<ins>${esc(x.n)}</ins>`).join('<br>')}</div>`:''}</li>`};
+function hist(rec,tabelle,id){if(!rec)return'';return `<details class="hist" data-tab="${tabelle}" data-id="${esc(id)}"><summary>Angelegt von ${esc(who(rec.angelegt_von))} am ${esc(deTs(rec.angelegt_am))}${rec.geaendert_am&&rec.geaendert_am!==rec.angelegt_am?` · zuletzt geändert von ${esc(who(rec.geaendert_von))} am ${esc(deTs(rec.geaendert_am))}`:''}${can('p')?' – Verlauf anzeigen':''}</summary><div class="hl"></div></details>`}
+function bindHist(d){d.querySelectorAll('details.hist').forEach(x=>x.addEventListener('toggle',async()=>{if(!x.open||!can('p')||x.dataset.loaded)return;x.dataset.loaded=1;const box=x.querySelector('.hl');box.textContent='Lade Verlauf …';
+  const ids=[x.dataset.id];const {data,error}=await sb.from('protokoll').select('*').in('tabelle',x.dataset.tab.split(',')).in('datensatz',ids).order('zeit',{ascending:false}).limit(100);
+  box.innerHTML=error?esc(fehler(error)):(data.length?`<ul class="log">${data.map(logLi).join('')}</ul>`:'<p>Keine Einträge.</p>')}))}
+
+/* ======== Übersicht ======== */
+function vUebersicht(){
+  const akt=members().filter(m=>aktiv(m)),y=new Date().getFullYear(),t=today(),offen=akt.filter(m=>satz(m)>0&&!zahl(m.id,y)),k=kasse(),nxt=events().filter(e=>e.datum>=t).slice(0,4);
+  const bday=akt.filter(m=>m.geburt).map(m=>{const g=pd(m.geburt),n=new Date();let d=new Date(n.getFullYear(),g.getMonth(),g.getDate());if(iso(d)<t)d=new Date(n.getFullYear()+1,g.getMonth(),g.getDate());return{m,d,alt:d.getFullYear()-g.getFullYear()}}).filter(x=>(x.d-new Date())/864e5<=30).sort((a,b)=>a.d-b.d);
+  return `<div class="bar"><h2>Übersicht</h2><span class="note">Stand ${de(t)}</span><button id="rf">Aktualisieren</button></div>
+  <div class="grid"><div class="card kpi"><b>${akt.length}</b><span>Mitglieder · ${esc(ARTEN.map(a=>`${akt.filter(m=>m.art===a).length} ${a}`).join(' · '))}</span></div>
+   <div class="card kpi"><b>${E(k.bank+k.bar)}</b><span>Vereinsvermögen · Bank ${E(k.bank)} · Bar ${E(k.bar)}</span></div>
+   <div class="card kpi"><b>${offen.length}</b><span>offene Beiträge ${y} · ${E(offen.reduce((s,m)=>s+satz(m),0))}</span></div>
+   <div class="card kpi"><b>${nxt.length?esc(deShort(nxt[0].datum)):'–'}</b><span>${nxt.length?'nächster Termin: '+esc(nxt[0].titel):'kein Termin geplant'}</span></div></div>
+  <div class="two"><div class="card"><h3>Nächste Termine</h3>${nxt.length?`<ul class="list">${nxt.map(e=>`<li><span><b>${esc(e.titel)}</b><br><span class="note">${esc(e.ort||'')}</span></span><span class="when">${esc(deShort(e.datum))} ${esc(e.zeit||'')}</span></li>`).join('')}</ul>`:'<p class="note">Noch keine Termine.</p>'}</div>
+   <div class="card"><h3>Geburtstage (30 Tage)</h3>${bday.length?`<ul class="list">${bday.map(x=>`<li><span>${esc(voll(x.m))}</span><span class="when">${esc(deShort(iso(x.d)))} · ${x.alt}</span></li>`).join('')}</ul>`:'<p class="note">In den nächsten 30 Tagen hat niemand Geburtstag.</p>'}</div></div>`;
+}
+const bindUebersicht=()=>{$('#rf').onclick=()=>refresh().then(()=>toast('Aktualisiert'))};
+
+/* ======== Mitglieder ======== */
+function vMitglieder(){
+  const q=UI.q.toLowerCase(),ms=members().filter(m=>(!UI.art||m.art===UI.art)&&(UI.status==='alle'||(UI.status==='aktiv')===aktiv(m))&&(!q||[m.vorname,m.nachname,m.ort,m.email,m.funktion,m.nr].join(' ').toLowerCase().includes(q)));
+  const zst=m=>{if(m.zahlweise!=='SEPA')return `<span class="tag">${esc(m.zahlweise)}</span>`;if(!can('b'))return'<span class="tag">SEPA</span>';const b=S.bank.get(m.id);return b?.iban&&b?.mandat&&b?.mandat_datum?'<span class="tag ok">SEPA</span>':'<span class="tag warn">Mandat fehlt</span>'};
+  return `<div class="bar"><h2>Mitglieder</h2><input id="q" type="search" placeholder="Suchen …" value="${esc(UI.q)}" aria-label="Suchen">
+   <select id="fart" aria-label="Mitgliedsart"><option value="">Alle Arten</option>${ARTEN.map(a=>`<option${a===UI.art?' selected':''}>${a}</option>`).join('')}</select>
+   <select id="fst" aria-label="Status"><option value="aktiv"${UI.status==='aktiv'?' selected':''}>Aktuelle</option><option value="aus"${UI.status==='aus'?' selected':''}>Ausgetreten</option><option value="alle"${UI.status==='alle'?' selected':''}>Alle</option></select>
+   <button id="mcsv">CSV</button><button class="pri" id="mneu"${dis('m')}>+ Mitglied</button></div>
+  <div class="card">${S.m.size?(ms.length?`<table class="stack"><thead><tr><th>Nr.</th><th>Name</th><th>Art</th><th>Funktion</th><th>Ort</th><th>Eintritt</th><th class="num">Beitrag</th><th>Zahlung</th></tr></thead><tbody>${ms.map(m=>`<tr class="click" data-id="${esc(m.id)}"><td>${esc(m.nr)}</td><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.funktion||'')}</td><td>${esc(m.ort||'')}</td><td>${esc(de(m.eintritt))}</td><td class="num">${E(satz(m))}</td><td>${zst(m)}</td></tr>`).join('')}</tbody></table><p class="note">${ms.length} von ${S.m.size} Einträgen</p>`:'<div class="empty"><b>Keine Treffer</b>Suche oder Filter anpassen.</div>'):`<div class="empty"><b>Noch keine Mitglieder</b>Leg das erste Mitglied an.</div>`}</div>`;
+}
+function bindMitglieder(){
+  const q=$('#q');q.oninput=()=>{UI.q=q.value;const p=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  $('#fart').onchange=e=>{UI.art=e.target.value;render()};$('#fst').onchange=e=>{UI.status=e.target.value;render()};
+  $('#mneu').onclick=()=>editMember();
+  $('#mcsv').onclick=()=>{const head=['Nr','Nachname','Vorname','Geburtsdatum','Straße','PLZ','Ort','E-Mail','Telefon','Art','Funktion','Eintritt','Austritt','Beitrag','Zahlweise'],bh=can('b')?['Kontoinhaber','IBAN','BIC','Mandatsreferenz','Mandat vom']:[];
+    download(`Mitglieder_${today()}.csv`,csv([[...head,...bh],...members().map(m=>{const b=S.bank.get(m.id)||{};return[m.nr,m.nachname,m.vorname,de(m.geburt),m.strasse,m.plz,m.ort,m.email,m.tel,m.art,m.funktion,de(m.eintritt),de(m.austritt),String(satz(m)).replace('.',','),m.zahlweise,...(can('b')?[b.inhaber,ibanFmt(b.iban),b.bic,b.mandat,de(b.mandat_datum)]:[])]})]),'text/csv')};
+  document.querySelectorAll('tr.click[data-id]').forEach(tr=>tr.onclick=()=>editMember(tr.dataset.id));
+}
+function editMember(id){
+  const neu=!id,nr=neu?Math.max(0,...members().map(m=>+m.nr||0))+1:null,m=neu?{nr,art:'Aktiv',zahlweise:'SEPA',eintritt:today()}:{...S.m.get(id)},b=(id&&S.bank.get(id))||{},pre=S.cfg.praefix||'LJBE';
+  const bankF=can('b')?`<fieldset><legend>Bankverbindung & SEPA-Mandat</legend><div class="f">${inp('Kontoinhaber (leer = Mitglied)','inhaber',b.inhaber)}${inp('IBAN','iban',b.iban?ibanFmt(b.iban):'','text','autocomplete="off" spellcheck="false"')}${inp('BIC (optional)','bic',b.bic,'text','autocomplete="off"')}${inp('Mandatsreferenz','mandat',b.mandat||(neu?`${pre}-${String(nr).padStart(4,'0')}`:''),'text','maxlength="35"')}${inp('Mandat unterschrieben am','mandat_datum',b.mandat_datum,'date')}</div></fieldset>`:'<p class="note">Bankdaten sehen nur Host, Vorstand und Kasse.</p>';
+  openDlg(`<h2>${neu?'Neues Mitglied':esc(voll(m))}</h2><form id="mf"><div class="f">${inp('Mitgliedsnr.','nr',m.nr,'number','min="1" required')}${inp('Vorname','vorname',m.vorname,'text','required autocomplete="off"')}${inp('Nachname','nachname',m.nachname,'text','required autocomplete="off"')}${inp('Geburtsdatum','geburt',m.geburt,'date')}
+  ${inp('Straße, Nr.','strasse',m.strasse)}${inp('PLZ','plz',m.plz,'text','inputmode="numeric"')}${inp('Ort','ort',m.ort)}${inp('E-Mail','email',m.email,'email')}${inp('Telefon','tel',m.tel,'tel')}</div>
+  <fieldset><legend>Mitgliedschaft</legend><div class="f"><label>Art${sel('art',ARTEN,m.art)}</label>${inp('Funktion (z. B. Kassier)','funktion',m.funktion)}${inp('Eintritt','eintritt',m.eintritt,'date')}${inp('Austritt','austritt',m.austritt,'date')}
+  ${inp('Beitrag €/Jahr (leer = Satz der Art)','beitrag',m.beitrag,'number','step="0.01" min="0"')}<label>Zahlweise${sel('zahlweise',['SEPA','Überweisung','Bar'],m.zahlweise)}</label><label class="chk"><input type="checkbox" name="foto"${m.foto?' checked':''}> Einwilligung Fotos/Veröffentlichung</label></div></fieldset>
+  ${bankF}<div class="f" style="margin-top:14px"><label class="w">Notiz<textarea name="notiz">${esc(m.notiz||'')}</textarea></label></div>
+  ${neu?'':hist(S.m.get(id),'mitglieder'+(can('b')?',bankdaten':''),id)}
+  <div class="err" id="merr"></div><div class="acts"><button class="pri" type="submit">Speichern</button><button type="button" id="mx">${can('m')||can('b')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="mdel">Löschen</button>'}</div></form>`,d=>{
+    d.querySelector('#mx').onclick=closeDlg;bindHist(d);
+    if(!can('m')){d.querySelectorAll('#mf > .f input,#mf > fieldset:first-of-type *,#mf textarea').forEach(e=>{if(e.name)e.disabled=true});d.querySelector('#mdel')?.remove()}
+    if(!can('m')&&!can('b'))lock(d,'m');
+    d.querySelector('#mdel')&&(d.querySelector('#mdel').onclick=()=>ask(`${voll(m)} endgültig löschen? Bankdaten und Beitragsstatus werden mit gelöscht. Für ausgetretene Mitglieder besser ein Austrittsdatum setzen.`,'Endgültig löschen',()=>run(sb.from('mitglieder').delete().eq('id',id),'Gelöscht')));
+    d.querySelector('#mf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),er=d.querySelector('#merr');
+      const md={nr:+v.nr,vorname:v.vorname,nachname:v.nachname,geburt:nz(v.geburt),strasse:v.strasse,plz:v.plz,ort:v.ort,email:v.email,tel:v.tel,art:v.art,funktion:v.funktion,eintritt:nz(v.eintritt),austritt:nz(v.austritt),beitrag:v.beitrag===''?null:r2(v.beitrag),zahlweise:v.zahlweise,foto:!!v.foto,notiz:v.notiz};
+      if(md.austritt&&md.eintritt&&md.austritt<md.eintritt)return er.textContent='Der Austritt liegt vor dem Eintritt.';
+      let bd=null;if(can('b')){bd={inhaber:v.inhaber,iban:ibanClean(v.iban),bic:v.bic.toUpperCase().replace(/\s/g,''),mandat:v.mandat,mandat_datum:nz(v.mandat_datum)};
+        if(bd.iban&&!ibanOk(bd.iban))return er.textContent='Die IBAN ist ungültig (Prüfziffer passt nicht).';
+        if(md.zahlweise==='SEPA'&&bd.iban&&(!bd.mandat||!bd.mandat_datum))return er.textContent='Für SEPA brauchst du Mandatsreferenz und Datum der Unterschrift.'}
+      try{busy=true;let mid=id;
+        if(can('m')){const r=neu?await sb.from('mitglieder').insert(md).select('id').single():await sb.from('mitglieder').update(md).eq('id',id).select('id').single();if(r.error)throw r.error;mid=r.data.id}
+        if(bd&&mid){const leer=!bd.inhaber&&!bd.iban&&!bd.bic&&!bd.mandat&&!bd.mandat_datum;const r=leer?(S.bank.has(mid)?await sb.from('bankdaten').delete().eq('mitglied_id',mid):{}):await sb.from('bankdaten').upsert({mitglied_id:mid,...bd});if(r.error)throw r.error}
+        closeDlg();toast('Gespeichert')}catch(err){er.textContent=fehler(err)}finally{busy=false;refresh()}};
+  });
+}
+
+/* ======== Beiträge & SEPA ======== */
+function pflichtig(y){const st=`${y}-12-31`;return members().filter(m=>aktiv(m,st)&&!(m.austritt&&m.austritt<`${y}-01-01`)&&satz(m)>0)}
+function vBeitraege(){
+  const y=UI.jahr,ms=pflichtig(y),soll=ms.reduce((s,m)=>s+satz(m),0),ist=ms.reduce((s,m)=>s+(+zahl(m.id,y)?.betrag||0),0),sp=sepaKand();
+  return `<div class="bar"><h2>Beiträge</h2><select id="jahr" aria-label="Jahr">${[y-2,y-1,y,y+1].map(j=>`<option${j===y?' selected':''}>${j}</option>`).join('')}</select><button id="bcsv">CSV</button></div>
+  <div class="grid"><div class="card kpi"><b>${E(soll)}</b><span>Soll ${y} · ${ms.length} beitragspflichtig</span></div><div class="card kpi"><b>${E(ist)}</b><span>eingegangen</span></div><div class="card kpi"><b>${E(soll-ist)}</b><span>offen · ${ms.filter(m=>!zahl(m.id,y)).length} Mitglieder</span></div></div>
+  ${can('b')?`<div class="card" style="margin-top:14px"><h3>SEPA-Lastschrift ${y}</h3><p class="note">Zieht alle offenen Beiträge mit gültigem Mandat ein: ${sp.ok.length} Lastschriften über ${E(sp.ok.reduce((s,m)=>s+satz(m),0))}.${sp.fehlt.length?` ${sp.fehlt.length} SEPA-Zahler ohne vollständiges Mandat werden übersprungen.`:''}</p>
+   <div class="f"><label>Fälligkeitsdatum<input type="date" id="sdat"></label><label>Verwendungszweck<input id="szweck" maxlength="120"></label></div><div class="acts"><button class="gold" id="sgo"${sp.ok.length&&can('k')?'':' disabled'}>SEPA-Datei erstellen</button></div></div>`:''}
+  <div class="card" style="margin-top:14px">${ms.length?`<table class="stack"><thead><tr><th>Name</th><th>Art</th><th>Zahlweise</th><th class="num">Beitrag</th><th>Status</th><th></th></tr></thead><tbody>${ms.map(m=>{const z=zahl(m.id,y);return `<tr><td><b>${esc(name(m))}</b></td><td>${esc(m.art)}</td><td>${esc(m.zahlweise)}</td><td class="num">${E(satz(m))}</td><td>${z?`<span class="tag ok">bezahlt ${esc(de(z.datum))}</span>`:'<span class="tag warn">offen</span>'}</td><td><button data-pay="${esc(m.id)}"${dis('k')}>${z?'Zurücksetzen':'Bezahlt'}</button></td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><b>Keine beitragspflichtigen Mitglieder für ${y}</b>Lege Mitglieder an und trage unter „Einstellungen“ die Beitragssätze ein.</div>`}</div>`;
+}
+function sepaKand(){const y=UI.jahr,ms=pflichtig(y).filter(m=>m.zahlweise==='SEPA'&&!zahl(m.id,y)),ok=m=>{const b=S.bank.get(m.id);return b&&ibanOk(b.iban)&&b.mandat&&b.mandat_datum};return{ok:ms.filter(ok),fehlt:ms.filter(m=>!ok(m))}}
+function bindBeitraege(){
+  if(!UI.sepaDat){const d=new Date();d.setDate(d.getDate()+7);UI.sepaDat=iso(d)}if(!UI.sepaZweck)UI.sepaZweck=`Mitgliedsbeitrag ${UI.jahr}`;
+  if($('#sdat')){$('#sdat').value=UI.sepaDat;$('#szweck').value=UI.sepaZweck;$('#sdat').oninput=e=>UI.sepaDat=e.target.value;$('#szweck').oninput=e=>UI.sepaZweck=e.target.value;$('#sgo').onclick=sepaDialog}
+  $('#jahr').onchange=e=>{UI.jahr=+e.target.value;UI.sepaZweck=`Mitgliedsbeitrag ${UI.jahr}`;render()};
+  $('#bcsv').onclick=()=>download(`Beitraege_${UI.jahr}.csv`,csv([['Nr','Name','Art','Zahlweise','Beitrag','Status','Bezahlt am','Betrag'],...pflichtig(UI.jahr).map(m=>{const z=zahl(m.id,UI.jahr);return[m.nr,name(m),m.art,m.zahlweise,String(satz(m)).replace('.',','),z?'bezahlt':'offen',de(z?.datum),z?String(z.betrag).replace('.',','):'']})]),'text/csv');
+  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>togglePay(b.dataset.pay));
+}
+const nextBeleg=d=>{const y=(d||today()).slice(0,4);return Math.max(0,...[...S.b.values()].filter(b=>(b.datum||'').startsWith(y)).map(b=>+b.belegnr||0))+1};
+function togglePay(id){
+  const m=S.m.get(id),y=UI.jahr,z=zahl(id,y),lbl=`Beitrag ${y} ${voll(m)}`;
+  if(z)return ask(`Zahlung ${y} von ${voll(m)} zurücksetzen? Eine zugehörige Kassenbuchung bleibt bestehen und muss ggf. separat gelöscht werden.`,'Zurücksetzen',()=>run(sb.from('beitraege').delete().eq('id',z.id),'Zurückgesetzt'));
+  openDlg(`<h2>${esc(lbl)}</h2><form id="pf"><div class="f">${inp('Bezahlt am','datum',today(),'date','required')}${inp('Betrag €','betrag',satz(m),'number','step="0.01" min="0" required')}<label>Konto${sel('konto',['Bank','Bar'],m.zahlweise==='Bar'?'Bar':'Bank')}</label><label class="chk"><input type="checkbox" name="buchen" checked> Im Kassenbuch verbuchen</label></div><div class="err" id="perr"></div><div class="acts"><button class="pri">Speichern</button><button type="button" id="px">Abbrechen</button></div></form>`,d=>{
+    d.querySelector('#px').onclick=closeDlg;
+    d.querySelector('#pf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target);busy=true;
+      try{let r=await sb.from('beitraege').upsert({mitglied_id:id,jahr:y,datum:v.datum,betrag:r2(v.betrag),art:m.zahlweise},{onConflict:'mitglied_id,jahr'});if(r.error)throw r.error;
+        if(v.buchen){r=await sb.from('buchungen').insert({datum:v.datum,typ:'Einnahme',betrag:r2(v.betrag),konto:v.konto,kategorie:'Mitgliedsbeiträge',bereich:'Ideeller Bereich',text:lbl,belegnr:nextBeleg(v.datum)});if(r.error)throw r.error}
+        closeDlg();toast('Als bezahlt markiert')}catch(err){d.querySelector('#perr').textContent=fehler(err)}finally{busy=false;refresh()}};
+  });
+}
+const sepaTxt=s=>String(s||'').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 /\-?:().,'+]/g,' ').replace(/\s+/g,' ').trim();
+const x=(s,n)=>sepaTxt(s).slice(0,n).replace(/'/g,'&apos;');
+function sepaXml(lst){
+  const c=S.cfg,now=new Date(),msg=`${c.praefix||'LJBE'}-${UI.jahr}-${now.getTime().toString(36).toUpperCase()}`.slice(0,35),sum=lst.reduce((s,m)=>s+satz(m),0).toFixed(2);
+  const agt=b=>b?`<FinInstnId><BICFI>${x(b,11)}</BICFI></FinInstnId>`:'<FinInstnId><Othr><Id>NOTPROVIDED</Id></Othr></FinInstnId>';
+  const tx=lst.map((m,i)=>{const b=S.bank.get(m.id);return `
+      <DrctDbtTxInf>
+        <PmtId><EndToEndId>${x(`${msg}-${m.nr||i+1}`,35)}</EndToEndId></PmtId>
+        <InstdAmt Ccy="EUR">${satz(m).toFixed(2)}</InstdAmt>
+        <DrctDbtTx><MndtRltdInf><MndtId>${x(b.mandat,35)}</MndtId><DtOfSgntr>${b.mandat_datum}</DtOfSgntr></MndtRltdInf></DrctDbtTx>
+        <DbtrAgt>${agt(b.bic)}</DbtrAgt>
+        <Dbtr><Nm>${x(b.inhaber||voll(m),70)}</Nm></Dbtr>
+        <DbtrAcct><Id><IBAN>${ibanClean(b.iban)}</IBAN></Id></DbtrAcct>
+        <RmtInf><Ustrd>${x(`${UI.sepaZweck} ${voll(m)} Mitgl.-Nr. ${m.nr}`,140)}</Ustrd></RmtInf>
+      </DrctDbtTxInf>`}).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CstmrDrctDbtInitn>
+    <GrpHdr><MsgId>${x(msg,35)}</MsgId><CreDtTm>${iso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}</CreDtTm><NbOfTxs>${lst.length}</NbOfTxs><CtrlSum>${sum}</CtrlSum><InitgPty><Nm>${x(c.inhaber||c.name,70)}</Nm></InitgPty></GrpHdr>
+    <PmtInf>
+      <PmtInfId>${x(msg+'-1',35)}</PmtInfId><PmtMtd>DD</PmtMtd><BtchBookg>true</BtchBookg><NbOfTxs>${lst.length}</NbOfTxs><CtrlSum>${sum}</CtrlSum>
+      <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl><LclInstrm><Cd>CORE</Cd></LclInstrm><SeqTp>RCUR</SeqTp></PmtTpInf>
+      <ReqdColltnDt>${UI.sepaDat}</ReqdColltnDt>
+      <Cdtr><Nm>${x(c.inhaber||c.name,70)}</Nm></Cdtr>
+      <CdtrAcct><Id><IBAN>${ibanClean(c.iban)}</IBAN></Id></CdtrAcct>
+      <CdtrAgt>${agt(c.bic)}</CdtrAgt>
+      <ChrgBr>SLEV</ChrgBr>
+      <CdtrSchmeId><Id><PrvtId><Othr><Id>${x(c.glaeubiger_id,35).replace(/\s/g,'')}</Id><SchmeNm><Prtry>SEPA</Prtry></SchmeNm></Othr></PrvtId></Id></CdtrSchmeId>${tx}
+    </PmtInf>
+  </CstmrDrctDbtInitn>
+</Document>`;
+}
+function sepaDialog(){
+  const c=S.cfg,{ok}=sepaKand(),miss=[];
+  if(!ibanOk(c.iban))miss.push('Vereins-IBAN');if(!c.glaeubiger_id)miss.push('Gläubiger-ID');if(!(c.inhaber||c.name))miss.push('Kontoinhaber');if(!UI.sepaDat||UI.sepaDat<=today())miss.push('Fälligkeitsdatum in der Zukunft');
+  if(miss.length)return openDlg(`<h2>Es fehlt noch etwas</h2><p>Für die Lastschriftdatei brauchst du: <b>${esc(miss.join(', '))}</b>. Die Vereinsdaten trägst du unter „Einstellungen“ ein.</p><div class="acts"><button id="cx">Schließen</button></div>`,d=>d.querySelector('#cx').onclick=closeDlg);
+  const xml=sepaXml(ok),fn=`SEPA_Lastschrift_${UI.jahr}_${UI.sepaDat}.xml`,sum=r2(ok.reduce((s,m)=>s+satz(m),0));
+  openDlg(`<h2>SEPA-Lastschrift</h2><p>${ok.length} Lastschriften · ${E(sum)} · fällig ${esc(de(UI.sepaDat))}. Format pain.008.001.08 (SEPA-Basislastschrift).</p><textarea class="code" readonly id="xml"></textarea>
+  <p class="note">Die Datei im Online-Banking des Vereinskontos hochladen („SEPA-Datei / Sammler hochladen“). Erst nach dem Einreichen als bezahlt markieren.</p>
+  <div class="acts"><button class="gold" id="dl">XML-Datei herunterladen</button><span class="sp"></span><button class="pri" id="mark">Alle als bezahlt markieren</button><button id="cx">Schließen</button></div>`,d=>{
+    d.querySelector('#xml').value=xml;d.querySelector('#cx').onclick=closeDlg;d.querySelector('#dl').onclick=()=>download(fn,xml,'application/xml');
+    d.querySelector('#mark').onclick=()=>ask(`${ok.length} Beiträge als bezahlt (${de(UI.sepaDat)}) markieren und eine Sammelbuchung über ${E(sum)} im Kassenbuch anlegen?`,'Ja, markieren',async()=>{busy=true;
+      try{let r=await sb.from('beitraege').upsert(ok.map(m=>({mitglied_id:m.id,jahr:UI.jahr,datum:UI.sepaDat,betrag:satz(m),art:'SEPA'})),{onConflict:'mitglied_id,jahr'});if(r.error)throw r.error;
+        r=await sb.from('buchungen').insert({datum:UI.sepaDat,typ:'Einnahme',betrag:sum,konto:'Bank',kategorie:'Mitgliedsbeiträge',bereich:'Ideeller Bereich',text:`SEPA-Einzug Beiträge ${UI.jahr} (${ok.length} Mitglieder)`,belegnr:nextBeleg(UI.sepaDat)});if(r.error)throw r.error;toast('Beiträge markiert und verbucht')}
+      catch(e){toast(fehler(e))}finally{busy=false;refresh()}});
+  });
+}
+
+/* ======== Kasse ======== */
+function kasse(bis){const c=S.cfg;let bank=+c.anfang_bank||0,bar=+c.anfang_bar||0;for(const b of S.b.values()){if(bis&&b.datum>=bis)continue;if(c.anfang_datum&&b.datum<c.anfang_datum)continue;const v=(b.typ==='Ausgabe'?-1:1)*(+b.betrag||0);b.konto==='Bar'?bar+=v:bank+=v}return{bank:r2(bank),bar:r2(bar)}}
+function vKasse(){
+  const y=UI.kjahr,bs=bookings().filter(b=>(b.datum||'').startsWith(String(y))),k=kasse(),ein=bs.filter(b=>b.typ!=='Ausgabe').reduce((s,b)=>s+ +b.betrag,0),aus=bs.filter(b=>b.typ==='Ausgabe').reduce((s,b)=>s+ +b.betrag,0);
+  const yrs=[...new Set([new Date().getFullYear(),...[...S.b.values()].map(b=>+String(b.datum).slice(0,4)).filter(Boolean)])].sort((a,b)=>b-a);
+  return `<div class="bar"><h2>Kasse</h2><select id="kj" aria-label="Jahr">${yrs.map(j=>`<option${j===y?' selected':''}>${j}</option>`).join('')}</select><button id="kcsv">CSV</button><button id="kber">Kassenbericht</button><button class="pri" id="kneu"${dis('k')}>+ Buchung</button></div>
+  <div class="grid"><div class="card kpi"><b>${E(k.bank+k.bar)}</b><span>Bestand heute · Bank ${E(k.bank)} · Bar ${E(k.bar)}</span></div><div class="card kpi"><b class="pos">${E(ein)}</b><span>Einnahmen ${y}</span></div><div class="card kpi"><b class="neg">${E(aus)}</b><span>Ausgaben ${y}</span></div><div class="card kpi"><b>${E(ein-aus)}</b><span>Ergebnis ${y}</span></div></div>
+  <div class="card" style="margin-top:14px">${bs.length?`<table class="stack"><thead><tr><th>Beleg</th><th>Datum</th><th>Text</th><th>Kategorie</th><th>Konto</th><th class="num">Betrag</th></tr></thead><tbody>${bs.map(b=>`<tr class="click" data-b="${esc(b.id)}"><td>${esc(b.belegnr)}</td><td>${esc(de(b.datum))}</td><td>${esc(b.text)}</td><td>${esc(b.kategorie)}</td><td>${esc(b.konto)}</td><td class="num ${b.typ==='Ausgabe'?'neg':'pos'}">${b.typ==='Ausgabe'?'−':'+'}${E(b.betrag)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>Keine Buchungen in ${y}</b>Trag unter „Einstellungen“ den Anfangsbestand ein und leg dann die erste Buchung an.</div>`}</div>`;
+}
+function bindKasse(){
+  $('#kj').onchange=e=>{UI.kjahr=+e.target.value;render()};$('#kneu').onclick=()=>editBooking();
+  document.querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>editBooking(t.dataset.b));
+  $('#kcsv').onclick=()=>download(`Kassenbuch_${UI.kjahr}.csv`,csv([['Beleg','Datum','Typ','Betrag','Konto','Kategorie','Bereich','Text','Erfasst von'],...bookings().filter(b=>String(b.datum).startsWith(String(UI.kjahr))).map(b=>[b.belegnr,de(b.datum),b.typ,String(b.betrag).replace('.',','),b.konto,b.kategorie,b.bereich,b.text,who(b.angelegt_von)])]),'text/csv');
+  $('#kber').onclick=()=>{const w=window.open('','_blank');if(!w)return toast('Pop-up blockiert – bitte erlauben');w.document.write(berichtHtml(UI.kjahr));w.document.close();setTimeout(()=>w.print(),400)};
+}
+function editBooking(id){
+  const neu=!id,b=neu?{datum:today(),typ:'Ausgabe',konto:'Bank',bereich:'Ideeller Bereich',kategorie:''}:{...S.b.get(id)};
+  openDlg(`<h2>${neu?'Neue Buchung':'Buchung '+esc(b.belegnr)}</h2><form id="bf"><div class="f">
+  ${inp('Datum','datum',b.datum,'date','required')}<label>Typ${sel('typ',['Einnahme','Ausgabe'],b.typ)}</label>${inp('Betrag €','betrag',b.betrag,'number','step="0.01" min="0.01" required')}<label>Konto${sel('konto',['Bank','Bar'],b.konto)}</label>
+  <label>Kategorie<input name="kategorie" list="katl" value="${esc(b.kategorie)}" required></label><datalist id="katl">${KAT.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+  <label>Steuerlicher Bereich${sel('bereich',BEREICHE,b.bereich)}</label>${inp('Beleg-Nr. (leer = automatisch)','belegnr',neu?'':b.belegnr,'number','min="1"')}
+  <label class="w">Buchungstext<input name="text" value="${esc(b.text||'')}" required></label></div>
+  ${neu?'':hist(S.b.get(id),'buchungen',id)}<div class="err" id="berr"></div>
+  <div class="acts"><button class="pri">Speichern</button><button type="button" id="bx">${can('k')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="bdel">Löschen</button>'}</div></form>`,d=>{
+    d.querySelector('#bx').onclick=closeDlg;lock(d,'k');bindHist(d);
+    d.querySelector('#bdel')&&(d.querySelector('#bdel').onclick=()=>ask(`Buchung ${b.belegnr} (${b.text}) löschen? Im Protokoll bleibt sie nachvollziehbar.`,'Löschen',()=>run(sb.from('buchungen').delete().eq('id',id),'Gelöscht')));
+    d.querySelector('#bf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),row={datum:v.datum,typ:v.typ,betrag:r2(v.betrag),konto:v.konto,kategorie:v.kategorie,bereich:v.bereich,text:v.text,belegnr:v.belegnr?+v.belegnr:nextBeleg(v.datum)};busy=true;
+      try{const r=neu?await sb.from('buchungen').insert(row):await sb.from('buchungen').update(row).eq('id',id);if(r.error)throw r.error;closeDlg();toast('Gebucht')}catch(err){d.querySelector('#berr').textContent=fehler(err)}finally{busy=false;refresh()}};
+  });
+}
+function berichtHtml(y){
+  const c=S.cfg,bs=bookings().filter(b=>String(b.datum).startsWith(String(y))),a=kasse(`${y}-01-01`),e=kasse(`${y+1}-01-01`);
+  const grp=aus=>{const o={};for(const b of bs.filter(b=>(b.typ==='Ausgabe')===aus)){const k=(b.bereich||'')+' · '+(b.kategorie||'');o[k]=(o[k]||0)+ +b.betrag}return Object.entries(o).sort()};
+  const ein=grp(false),au=grp(true),se=ein.reduce((s,[,v])=>s+v,0),sa=au.reduce((s,[,v])=>s+v,0),rows=l=>l.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${E(v)}</td></tr>`).join('')||'<tr><td colspan="2">–</td></tr>';
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kassenbericht ${y}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:30px auto;color:#111;padding:0 16px}h1{color:#1e5631;margin:0}h2{font-size:16px;margin:24px 0 6px;border-bottom:2px solid #1e5631}table{width:100%;border-collapse:collapse}td{padding:4px;border-bottom:1px solid #ddd}.n{text-align:right;white-space:nowrap}tr.s td{font-weight:bold;border-top:2px solid #111}.sig{display:flex;gap:40px;margin-top:70px}.sig div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:12px}</style></head><body>
+  <h1>Kassenbericht ${y}</h1><p>${esc(c.name||'')}<br>${esc(c.anschrift||'')}</p>
+  <h2>Vermögensübersicht</h2><table><tr><td>Anfangsbestand 01.01.${y} (Bank ${E(a.bank)}, Bar ${E(a.bar)})</td><td class="n">${E(a.bank+a.bar)}</td></tr><tr><td>+ Einnahmen</td><td class="n">${E(se)}</td></tr><tr><td>− Ausgaben</td><td class="n">${E(sa)}</td></tr><tr class="s"><td>Endbestand 31.12.${y} (Bank ${E(e.bank)}, Bar ${E(e.bar)})</td><td class="n">${E(e.bank+e.bar)}</td></tr></table>
+  <h2>Einnahmen nach Bereich und Kategorie</h2><table>${rows(ein)}<tr class="s"><td>Summe</td><td class="n">${E(se)}</td></tr></table>
+  <h2>Ausgaben nach Bereich und Kategorie</h2><table>${rows(au)}<tr class="s"><td>Summe</td><td class="n">${E(sa)}</td></tr></table>
+  <h2>Einzelbuchungen</h2><table>${bs.map(b=>`<tr><td>${esc(b.belegnr)}</td><td>${esc(de(b.datum))}</td><td>${esc(b.text)}</td><td class="n">${b.typ==='Ausgabe'?'−':''}${E(b.betrag)}</td></tr>`).join('')}</table>
+  <p style="margin-top:20px">${bs.length} Buchungen, erstellt am ${esc(de(today()))}.</p><div class="sig"><div>Kassier</div><div>Kassenprüfer</div><div>Kassenprüfer</div></div></body></html>`;
+}
+
+/* ======== Termine ======== */
+function vTermine(){
+  const t=today(),all=events(),l=UI.tAlt?all.filter(e=>e.datum<t).reverse():all.filter(e=>e.datum>=t);
+  return `<div class="bar"><h2>Termine</h2><select id="talt" aria-label="Zeitraum"><option value="0">Kommende</option><option value="1"${UI.tAlt?' selected':''}>Vergangene</option></select><button id="tics"${l.length?'':' disabled'}>Kalender (.ics)</button><button class="pri" id="tneu"${dis('t')}>+ Termin</button></div>
+  <div class="card">${l.length?`<ul class="list">${l.map(e=>{const a=e.aufgaben||[],of=a.filter(x=>!x.wer).length;return `<li data-t="${esc(e.id)}" style="cursor:pointer"><span><b>${esc(e.titel)}</b><br><span class="note">${esc(e.ort||'')}${a.length?` · ${a.length} Aufgaben${of?`, ${of} ohne Helfer`:''}`:''}${e.anwesend?.length?` · ${e.anwesend.length} anwesend`:''}</span></span><span class="when">${esc(deShort(e.datum))} ${esc(e.zeit||'')}</span></li>`}).join('')}</ul>`:`<div class="empty"><b>${UI.tAlt?'Keine vergangenen Termine':'Keine kommenden Termine'}</b>Sitzungen, Infoabende, Feste – mit Aufgaben und Anwesenheit.</div>`}</div>`;
+}
+function bindTermine(){
+  $('#talt').onchange=e=>{UI.tAlt=e.target.value==='1';render()};$('#tneu').onclick=()=>editEvent();
+  document.querySelectorAll('[data-t]').forEach(li=>li.onclick=()=>editEvent(li.dataset.t));
+  $('#tics').onclick=()=>{const ev=events().filter(e=>e.datum>=today()),f=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Landjugend Baar-Ebenhausen//Vereinsverwaltung//DE',...ev.flatMap(e=>{const d=e.datum.replace(/-/g,''),tm=(e.zeit||'').replace(':','');const dt=tm?[`DTSTART;TZID=Europe/Berlin:${d}T${tm}00`]:[`DTSTART;VALUE=DATE:${d}`];
+      if(tm){const s=pd(e.datum),[h,mi]=e.zeit.split(':').map(Number);s.setHours(h+2,mi);dt.push(`DTEND;TZID=Europe/Berlin:${iso(s).replace(/-/g,'')}T${pad(s.getHours())}${pad(s.getMinutes())}00`)}
+      return['BEGIN:VEVENT',`UID:${e.id}@landjugend-baar-ebenhausen`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,...dt,`SUMMARY:${f(e.titel)}`,`LOCATION:${f(e.ort)}`,`DESCRIPTION:${f(e.info)}`,'END:VEVENT']}),'END:VCALENDAR'].join('\r\n');
+    download('Landjugend_Termine.ics',ics,'text/calendar')};
+}
+function editEvent(id){
+  const neu=!id,e=neu?{datum:today(),zeit:'19:30',aufgaben:[],anwesend:[]}:{...S.t.get(id)},ms=members().filter(m=>aktiv(m,e.datum));let auf=(e.aufgaben||[]).map(a=>({...a}));
+  const aufHtml=()=>auf.map((a,i)=>`<div class="f" style="grid-template-columns:2fr 2fr auto;align-items:end;margin-top:8px"><label>Aufgabe<input data-ai="${i}" data-k="was" value="${esc(a.was)}"></label><label>Wer<input data-ai="${i}" data-k="wer" value="${esc(a.wer)}" list="mlist"></label><button type="button" class="del" data-ad="${i}" aria-label="Aufgabe entfernen">✕</button></div>`).join('');
+  openDlg(`<h2>${neu?'Neuer Termin':esc(e.titel)}</h2><form id="tf"><div class="f"><label class="w">Titel<input name="titel" value="${esc(e.titel||'')}" required></label>${inp('Datum','datum',e.datum,'date','required')}${inp('Uhrzeit','zeit',e.zeit,'time')}${inp('Ort','ort',e.ort)}
+  <label class="w">Beschreibung / Tagesordnung<textarea name="info">${esc(e.info||'')}</textarea></label></div>
+  <fieldset><legend>Aufgaben & Helfer</legend><div id="auf"></div><datalist id="mlist">${ms.map(m=>`<option value="${esc(voll(m))}">`).join('')}</datalist><button type="button" id="aadd" style="margin-top:10px">+ Aufgabe</button></fieldset>
+  <fieldset><legend>Anwesenheit</legend>${ms.length?`<div class="f">${ms.map(m=>`<label class="chk"><input type="checkbox" data-mid="${esc(m.id)}"${(e.anwesend||[]).includes(m.id)?' checked':''}> ${esc(voll(m))}</label>`).join('')}</div>`:'<p class="note">Noch keine Mitglieder angelegt.</p>'}</fieldset>
+  ${neu?'':hist(S.t.get(id),'termine',id)}<div class="err" id="terr"></div>
+  <div class="acts"><button class="pri">Speichern</button><button type="button" id="tx">${can('t')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="tdel">Löschen</button>'}</div></form>`,d=>{
+    const box=d.querySelector('#auf'),draw=()=>{box.innerHTML=aufHtml();box.querySelectorAll('[data-ai]').forEach(i=>i.oninput=()=>auf[+i.dataset.ai][i.dataset.k]=i.value);box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{auf.splice(+b.dataset.ad,1);draw()})};draw();
+    d.querySelector('#aadd').onclick=()=>{auf.push({was:'',wer:''});draw();box.querySelector(`[data-ai="${auf.length-1}"]`).focus()};
+    d.querySelector('#tx').onclick=closeDlg;lock(d,'t');bindHist(d);
+    d.querySelector('#tdel')&&(d.querySelector('#tdel').onclick=()=>ask(`Termin „${e.titel}“ löschen?`,'Löschen',()=>run(sb.from('termine').delete().eq('id',id),'Gelöscht')));
+    d.querySelector('#tf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,row={titel:f.titel.value.trim(),datum:f.datum.value,zeit:f.zeit.value||null,ort:f.ort.value.trim(),info:f.info.value.trim(),aufgaben:auf.filter(a=>a.was.trim()).map(a=>({was:a.was.trim(),wer:a.wer.trim()})),anwesend:[...d.querySelectorAll('[data-mid]:checked')].map(c=>c.dataset.mid)};busy=true;
+      try{const r=neu?await sb.from('termine').insert(row):await sb.from('termine').update(row).eq('id',id);if(r.error)throw r.error;closeDlg();toast('Termin gespeichert')}catch(err){d.querySelector('#terr').textContent=fehler(err)}finally{busy=false;refresh()}};
+  });
+}
+
+/* ======== Protokoll ======== */
+async function loadLog(){const {data,error}=await sb.from('protokoll').select('*').order('zeit',{ascending:false}).limit(1000);if(error){toast(fehler(error));S.log=[]}else S.log=data;render(true)}
+function vProtokoll(){
+  if(!S.log){loadLog();return '<div class="bar"><h2>Protokoll</h2></div><div class="card empty"><b>Lade Protokoll …</b></div>'}
+  const users=[...new Set(S.log.map(e=>e.user_id))],q=UI.lq.toLowerCase(),l=S.log.filter(e=>(!UI.lu||e.user_id===UI.lu)&&(!UI.lb||e.tabelle===UI.lb)&&(!q||label(e).toLowerCase().includes(q)));
+  return `<div class="bar"><h2>Protokoll</h2><input id="lq" type="search" placeholder="Eintrag suchen …" value="${esc(UI.lq)}" aria-label="Suchen">
+   <select id="lu" aria-label="Person"><option value="">Alle Personen</option>${users.map(u=>`<option value="${esc(u||'')}"${u===UI.lu?' selected':''}>${esc(who(u))}</option>`).join('')}</select>
+   <select id="lb" aria-label="Bereich"><option value="">Alle Bereiche</option>${Object.entries(TAB).map(([k,n])=>`<option value="${k}"${k===UI.lb?' selected':''}>${n}</option>`).join('')}</select><button id="lr">Neu laden</button></div>
+  <div class="card">${l.length?`<ul class="log">${l.slice(0,300).map(logLi).join('')}</ul>${l.length>300?`<p class="note">Die neuesten 300 von ${l.length} Einträgen – Filter nutzen.</p>`:''}`:'<div class="empty"><b>Keine Einträge</b>Jede Änderung erscheint hier mit Person, Zeit und altem → neuem Wert.</div>'}</div>`;
+}
+function bindProtokoll(){if(!$('#lq'))return;const q=$('#lq');q.oninput=()=>{UI.lq=q.value;const p=q.selectionStart;render();const n=$('#lq');n.focus();n.setSelectionRange(p,p)};
+  $('#lu').onchange=e=>{UI.lu=e.target.value;render()};$('#lb').onchange=e=>{UI.lb=e.target.value;render()};$('#lr').onclick=()=>{S.log=null;render()}}
+
+/* ======== Einstellungen ======== */
+let cfgDirty=false;
+function vEinstellungen(){
+  const c=S.cfg,s=c.saetze||{},showIban=can('b');
+  return `<div class="bar"><h2>Einstellungen</h2></div><form id="cf" class="card"><div class="f">${inp('Vereinsname','name',c.name)}${inp('Anschrift','anschrift',c.anschrift)}${inp('Kürzel für Mandate/Belege','praefix',c.praefix||'LJBE','text','maxlength="8"')}</div>
+  <fieldset><legend>Vereinskonto & SEPA</legend><div class="f">${inp('Kontoinhaber','inhaber',c.inhaber)}${inp('IBAN','iban',c.iban?(showIban?ibanFmt(c.iban):'•••• '+c.iban.slice(-4)):'','text','autocomplete="off" spellcheck="false"')}${inp('BIC','bic',c.bic)}${inp('Gläubiger-ID (Bundesbank)','glaeubiger_id',c.glaeubiger_id,'text','placeholder="DE98ZZZ09999999999"')}</div></fieldset>
+  <fieldset><legend>Beitragssätze €/Jahr</legend><div class="f">${ARTEN.map(a=>inp(a,'s_'+a,s[a]??'','number','step="0.01" min="0"')).join('')}</div><p class="note">Von der Vorstandschaft beschlossene Sätze. Ein individueller Beitrag am Mitglied geht vor.</p></fieldset>
+  <fieldset><legend>Kassenbuch-Anfangsbestand</legend><div class="f">${inp('Stand am','anfang_datum',c.anfang_datum,'date')}${inp('Bank €','anfang_bank',c.anfang_bank,'number','step="0.01"')}${inp('Barkasse €','anfang_bar',c.anfang_bar,'number','step="0.01"')}</div><p class="note">Buchungen vor diesem Datum zählen nicht zum Bestand.</p></fieldset>
+  ${hist(c,'config','1')}<div class="err" id="cerr"></div><div class="acts"><button class="pri">Einstellungen speichern</button></div></form>
+  ${can('d')?`<div class="card" style="margin-top:14px"><h3>Datensicherung</h3><p class="note" style="margin-top:0">Lädt alle Vereinsdaten als eine Datei herunter. Mach das regelmäßig (z. B. nach jeder Sitzung) und leg die Datei sicher ab – im kostenlosen Supabase-Tarif gibt es keine automatischen Sicherungen.</p><div class="acts"><button id="bak">Komplettsicherung herunterladen</button></div></div>`:''}
+  <div class="card" style="margin-top:14px"><h3>Version ${VERSION}</h3><ul class="list">${CHANGELOG.map(([v,d,t])=>`<li><span><b>Version ${v}</b> · ${esc(t)}</span><span class="note">${d}</span></li>`).join('')}</ul><p class="note">Neue Versionen werden automatisch beim nächsten Start geladen.</p></div>`;
+}
+function bindEinstellungen(){
+  const f=$('#cf');f.oninput=()=>cfgDirty=true;bindHist(document);
+  if(!can('e')){f.querySelectorAll('input').forEach(i=>i.disabled=true);f.querySelector('button.pri')?.remove()}
+  else if(!can('b'))f.iban.disabled=true;
+  f.onsubmit=async e=>{e.preventDefault();const v=formData(f),er=$('#cerr'),row={name:v.name,anschrift:v.anschrift,praefix:v.praefix,inhaber:v.inhaber,bic:v.bic.toUpperCase().replace(/\s/g,''),glaeubiger_id:v.glaeubiger_id.toUpperCase().replace(/\s/g,''),anfang_datum:nz(v.anfang_datum),anfang_bank:r2(v.anfang_bank),anfang_bar:r2(v.anfang_bar),saetze:Object.fromEntries(ARTEN.map(a=>[a,v['s_'+a]===''?0:r2(v['s_'+a])]))};
+    if(can('b')){row.iban=ibanClean(v.iban);if(row.iban&&!ibanOk(row.iban))return er.textContent='Die Vereins-IBAN ist ungültig.'}
+    if(row.glaeubiger_id&&!/^[A-Z]{2}\d{2}[A-Z0-9]{3}[A-Z0-9]{1,28}$/.test(row.glaeubiger_id))return er.textContent='Die Gläubiger-ID sieht nicht richtig aus (Beispiel: DE98ZZZ09999999999).';
+    busy=true;try{const r=await sb.from('config').update(row).eq('id',1);if(r.error)throw r.error;cfgDirty=false;er.textContent='';toast('Einstellungen gespeichert')}catch(err){er.textContent=fehler(err)}finally{busy=false;refresh()}};
+  $('#bak')&&($('#bak').onclick=async()=>{const out={erstellt:new Date().toISOString(),version:VERSION};for(const t of ['mitglieder','bankdaten','beitraege','buchungen','termine','config','profiles','protokoll']){const {data,error}=await sb.from(t).select('*');if(error)return toast(fehler(error));out[t]=data}download(`Vereinsverwaltung_Sicherung_${today()}.json`,JSON.stringify(out,null,1),'application/json');toast('Sicherung heruntergeladen')});
+}
+
+/* ======== Benutzer (Host) ======== */
+function vBenutzer(){
+  const us=[...S.users.values()].sort((a,b)=>(a.rolle==='keine'?0:1)-(b.rolle==='keine'?0:1)||(a.anzeige||a.email).localeCompare(b.anzeige||b.email,'de')),neu=us.filter(u=>u.rolle==='keine').length;
+  return `<div class="bar"><h2>Benutzer</h2></div>
+  ${neu?`<div class="card" style="border-color:var(--gold);margin-bottom:14px"><b>${neu} neue${neu>1?'':'s'} Konto${neu>1?'en':''} ohne Rolle.</b> Klick auf den Eintrag und vergib eine Rolle, damit die Person loslegen kann.</div>`:''}
+  <div class="card"><table class="stack"><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Darf</th><th>Mitglied</th></tr></thead><tbody>${us.map(u=>`<tr class="click" data-u="${esc(u.id)}"><td><b>${esc(u.anzeige||'–')}</b>${u.id===S.me.id?' (du)':''}</td><td>${esc(u.email)}</td><td><span class="tag${u.rolle==='keine'||u.rolle==='gesperrt'?' warn':u.rolle==='host'?' ok':''}">${esc(ROLLEN[u.rolle]?.n||u.rolle)}</span></td><td>${esc(ROLLEN[u.rolle]?.d||'')}</td><td>${esc(voll(S.m.get(u.mitglied_id)))}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card" style="margin-top:14px"><h3>Neues Konto anlegen</h3><ol style="margin:0;padding-left:20px"><li>Im Supabase-Dashboard unter <a href="${DASHBOARD}" target="_blank" rel="noopener">Authentication → Users</a> auf <b>„Add user“ → „Create new user“</b> klicken.</li><li>E-Mail und ein Start-Passwort eintragen, <b>„Auto Confirm User“</b> anhaken, anlegen.</li><li>Hier auf <b>Aktualisieren</b> klicken, die Person erscheint als „Nicht freigeschaltet“. Anklicken und Rolle vergeben.</li><li>E-Mail und Start-Passwort der Person persönlich geben. Sie kann das Passwort danach oben rechts unter „Mein Konto“ ändern.</li></ol>
+  <div class="acts"><button id="urf">Aktualisieren</button></div><p class="note">Konto endgültig löschen: im Dashboard bei der Person „Delete user“. Zum vorübergehenden Sperren reicht die Rolle „Gesperrt“.</p></div>`;
+}
+function bindBenutzer(){document.querySelectorAll('[data-u]').forEach(t=>t.onclick=()=>editUser(t.dataset.u));$('#urf').onclick=()=>refresh().then(()=>toast('Aktualisiert'))}
+function editUser(id){
+  const u=S.users.get(id),self=id===S.me.id,ms=members();
+  openDlg(`<h2>${esc(u.anzeige||u.email)}</h2><p class="note">${esc(u.email)} · Konto seit ${esc(deTs(u.angelegt_am))}</p><form id="uf"><div class="f">
+  <label>Rolle<select name="rolle"${self?' disabled':''}>${Object.entries(ROLLEN).filter(([k])=>k!=='keine'||u.rolle==='keine').map(([k,v])=>`<option value="${k}"${k===u.rolle?' selected':''}>${v.n} – ${v.d}</option>`).join('')}</select></label>
+  ${inp('Anzeigename','anzeige',u.anzeige,'text','placeholder="z. B. Lisa (Schriftführerin)"')}
+  <label>Verknüpftes Mitglied<select name="mitglied_id"><option value="">–</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===u.mitglied_id?' selected':''}>${esc(name(m))}</option>`).join('')}</select></label></div>
+  ${self?'<p class="note">Deine eigene Host-Rolle kannst du hier nicht ändern, damit du dich nicht aussperrst.</p>':''}<div class="err" id="uerr"></div>
+  <div class="acts"><button class="pri">Speichern</button><button type="button" id="ux">Abbrechen</button></div></form>`,d=>{
+    d.querySelector('#ux').onclick=closeDlg;
+    d.querySelector('#uf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),row={anzeige:v.anzeige||null,mitglied_id:nz(v.mitglied_id)};if(!self)row.rolle=v.rolle;busy=true;
+      try{const r=await sb.from('profiles').update(row).eq('id',id);if(r.error)throw r.error;closeDlg();toast('Gespeichert')}catch(err){d.querySelector('#uerr').textContent=fehler(err)}finally{busy=false;refresh()}};
+  });
+}
+
+/* ======== Mein Konto ======== */
+function myAccount(){
+  openDlg(`<h2>Mein Konto</h2><p>${esc(S.me.email)}<br><span class="note">Rolle: ${esc(ROLLEN[rolle()]?.n)} – ${esc(ROLLEN[rolle()]?.d)}</span></p>
+  <form id="pw"><fieldset><legend>Passwort ändern</legend><div class="f">${inp('Neues Passwort','p1','','password','minlength="8" required autocomplete="new-password"')}${inp('Wiederholen','p2','','password','minlength="8" required autocomplete="new-password"')}</div></fieldset><div class="err" id="pwerr"></div>
+  <div class="acts"><button class="pri">Passwort speichern</button><button type="button" id="lo">Abmelden</button><span class="sp"></span><button type="button" id="ax">Schließen</button></div></form>`,d=>{
+    d.querySelector('#ax').onclick=closeDlg;d.querySelector('#lo').onclick=async()=>{await sb.auth.signOut();closeDlg()};
+    d.querySelector('#pw').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.p1.value!==f.p2.value)return d.querySelector('#pwerr').textContent='Die Passwörter stimmen nicht überein.';
+      const {error}=await sb.auth.updateUser({password:f.p1.value});if(error)return d.querySelector('#pwerr').textContent=fehler(error);closeDlg();toast('Passwort geändert')};
+  });
+}
+$('#who').onclick=myAccount;
+
+/* ======== Anmeldung ======== */
+function vLogin(msg){
+  $('#nav').hidden=true;$('#who').style.display='none';
+  $('#view').innerHTML=`<form class="card login" id="lf"><h2 style="font-size:28px;margin-bottom:6px">Anmelden</h2><p class="note" style="margin-top:0">Mit dem Konto, das dir der Host angelegt hat.</p>
+  <div class="f">${inp('E-Mail','email','','email','required autocomplete="username"')}${inp('Passwort','pw','','password','required autocomplete="current-password"')}</div><div class="err" id="lerr">${esc(msg||'')}</div>
+  <div class="acts"><button class="pri" style="width:100%">Anmelden</button></div><p class="note">Passwort vergessen? Der Host kann es im Supabase-Dashboard neu setzen.</p></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;$('#lerr').textContent='';
+    const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});b.disabled=false;
+    if(error)$('#lerr').textContent=/Invalid login/i.test(error.message)?'E-Mail oder Passwort falsch.':fehler(error)};
+}
+function vWarten(){return rolle()==='gesperrt'?'<div class="card empty"><b>Dein Zugang ist gesperrt</b>Wende dich an den Host.</div>':`<div class="card empty"><b>Noch nicht freigeschaltet</b>Dein Konto (${esc(S.me.email)}) ist angelegt, der Host muss dir aber noch eine Rolle geben.<br><br><button id="wr">Erneut prüfen</button></div>`}
+
+/* ======== Router ======== */
+const VIEWS={uebersicht:[vUebersicht,bindUebersicht],mitglieder:[vMitglieder,bindMitglieder],beitraege:[vBeitraege,bindBeitraege],kasse:[vKasse,bindKasse],termine:[vTermine,bindTermine],protokoll:[vProtokoll,bindProtokoll],einstellungen:[vEinstellungen,bindEinstellungen],benutzer:[vBenutzer,bindBenutzer]};
+let cur='';
+function render(fromData){
+  if(!S.me)return;
+  let v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'uebersicht';
+  if(v==='benutzer'&&!can('h')||v==='protokoll'&&!can('p'))v='uebersicht';
+  if(fromData&&v==='einstellungen'&&cfgDirty)return;
+  if(v!==cur){cur=v;cfgDirty=false}
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  const w=$('#who');w.style.display='inline-block';w.textContent=`${S.prof?.anzeige||S.me.email} · ${ROLLEN[rolle()]?.n||''}`;
+  if(!hasAccess()){$('#nav').hidden=true;$('#view').innerHTML=vWarten();$('#wr')&&($('#wr').onclick=start);return}
+  $('#nav').hidden=false;$('#navB').hidden=!can('h');$('#navP').hidden=!can('p');
+  const neu=[...S.users.values()].filter(u=>u.rolle==='keine').length;$('#navB').textContent='Benutzer'+(neu?` (${neu})`:'');
+  const sy=scrollY;$('#view').innerHTML=VIEWS[v][0]();VIEWS[v][1]?.();if(fromData)scrollTo(0,sy);
+  $('#vname').textContent=S.cfg.name?.replace(/ e\. ?V\.$/,'')||'Landjugend Baar-Ebenhausen';
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){S.me=null;return vLogin()}
+  S.me=session.user;$('#view').innerHTML='<div class="empty"><b>Lade Vereinsdaten …</b></div>';
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',S.me.id).maybeSingle();
+  if(error){$('#view').innerHTML=`<div class="card empty"><b>Verbindung fehlgeschlagen</b>${esc(fehler(error))}<br><br><button id="rt">Erneut versuchen</button></div>`;$('#rt').onclick=start;return}
+  S.prof=p||{rolle:'keine'};
+  if(hasAccess()){try{await loadAll()}catch(e){toast(fehler(e))}}
+  render();
+}
+let lastUser;
+sb.auth.onAuthStateChange((ev,session)=>{const uid=session?.user?.id||null;if(uid!==lastUser){lastUser=uid;S.log=null;setTimeout(start,0)}});
+setInterval(()=>{if(document.visibilityState==='visible'&&!modal.classList.contains('open'))refresh()},60000);
+addEventListener('focus',()=>{if(!modal.classList.contains('open'))refresh()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
