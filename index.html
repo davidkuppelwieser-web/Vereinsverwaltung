@@ -27,6 +27,9 @@ button.del{color:var(--red)}button:disabled{opacity:.45;cursor:default}
 .brand svg{width:46px;height:46px;flex:none}
 .brand h1{font-size:clamp(22px,3.2vw,32px)}.brand small{display:block;font-size:15px;opacity:.85;font-weight:400}
 .brand .sp{flex:1}
+#edit{min-height:36px;border-radius:20px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px}
+#edit[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1404}
+body.bearbeiten main{box-shadow:inset 0 4px 0 var(--gold)}
 #who{background:rgba(255,255,255,.12);border:0;color:#fff;font-size:14px;min-height:36px;border-radius:20px;display:none}
 nav{display:flex;gap:4px;max-width:1240px;margin:16px auto 0;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.85}
@@ -70,6 +73,17 @@ textarea.code{width:100%;min-height:200px;font:13px/1.4 Consolas,monospace;borde
 details.hist{margin-top:14px;font-size:14px;color:var(--mute)}details.hist summary{cursor:pointer;min-height:32px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}#toast.on{opacity:1}
 .login{max-width:420px;margin:8vh auto}
+.tl{display:grid;gap:12px}.tk{display:flex;gap:16px;cursor:pointer;border-left:6px solid var(--line);padding:16px}
+.tk.a-ja{border-left-color:#2c7a46}.tk.a-nein{border-left-color:var(--red)}.tk.a-vielleicht{border-left-color:var(--gold)}.tk.a-offen{border-left-color:var(--gold);background:light-dark(#fffaf0,#1f2a18)}
+.td{flex:none;width:64px;text-align:center;line-height:1.1}.td b{display:block;font-size:30px;color:var(--green2)}.td span{text-transform:uppercase;font-weight:600;font-size:14px}.td small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.ti{flex:1}.ti h3{font-size:20px;margin:0 0 2px}.tz{margin-top:6px;font-size:14px}.zl .zj b{color:#2c7a46}.zl .zn b{color:var(--red)}.zl .zv b{color:light-dark(#9a6a00,#f3c766)}.zl .zo b{color:var(--mute)}
+.ta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.st{font-weight:700;padding:8px 14px;border-radius:22px;font-size:15px}.st-ja{background:#2c7a46;color:#fff}.st-nein{background:var(--red);color:#fff}.st-vielleicht{background:var(--gold);color:#1b1404}.st-offen{background:light-dark(#fdf0d5,#3a2e12);color:light-dark(#7a5300,#f3c766);border:2px dashed var(--gold)}
+.rsvp{display:inline-flex;gap:8px;flex-wrap:wrap}.rsvp button{min-height:46px;font-size:16px;padding:0 18px;border-width:2px}
+.rsvp .r-ja{border-color:#2c7a46;color:#2c7a46}.rsvp .r-nein{border-color:var(--red);color:var(--red)}.rsvp .r-vielleicht{border-color:var(--gold);color:light-dark(#7a5300,#f3c766)}
+.rsvp .r-ja.an{background:#2c7a46;color:#fff}.rsvp .r-nein.an{background:var(--red);color:#fff}.rsvp .r-vielleicht.an{background:var(--gold);color:#1b1404}
+@media(max-width:600px){.tk{flex-direction:column;gap:8px}.td{display:flex;gap:8px;align-items:baseline;width:auto;text-align:left}.td b{font-size:22px}.rsvp{width:100%}.rsvp button{flex:1;padding:0 8px}}
+label.mini-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);font-weight:600;cursor:pointer}label.mini-btn:focus-within{outline:3px solid var(--gold)}
 button.mini{min-height:30px;padding:0 9px;font-size:13px;border-radius:6px;font-weight:500}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar h2{font-size:24px;width:100%}}
 @media print{.top,.bar button,.bar select,.bar input{display:none}body{background:#fff}}
@@ -81,6 +95,7 @@ button.mini{min-height:30px;padding:0 9px;font-size:13px;border-radius:6px;font-
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#e2a72e"/><path d="M24 40V13" stroke="#1e5631" stroke-width="1.8" stroke-linecap="round"/><g fill="#1e5631"><ellipse cx="19" cy="17.5" rx="2.5" ry="4.6" transform="rotate(-38 19 17.5)"/><ellipse cx="29" cy="17.5" rx="2.5" ry="4.6" transform="rotate(38 29 17.5)"/><ellipse cx="19" cy="25" rx="2.5" ry="4.6" transform="rotate(-38 19 25)"/><ellipse cx="29" cy="25" rx="2.5" ry="4.6" transform="rotate(38 29 25)"/><ellipse cx="19" cy="32.5" rx="2.5" ry="4.6" transform="rotate(-38 19 32.5)"/><ellipse cx="29" cy="32.5" rx="2.5" ry="4.6" transform="rotate(38 29 32.5)"/><ellipse cx="24" cy="10.5" rx="2.2" ry="4.1"/></g></svg>
     <div><h1 id="vname">Landjugend Baar-Ebenhausen</h1><small>Vereinsverwaltung</small></div>
     <span class="sp"></span>
+    <button id="edit" type="button" hidden aria-pressed="false"></button>
     <button id="who" type="button" title="Mein Konto"></button>
   </div>
   <nav id="nav" hidden>
@@ -98,14 +113,14 @@ button.mini{min-height:30px;padding:0 9px;font-size:13px;border-radius:6px;font-
 const SUPABASE_URL='https://fbkozaodgrdqqjvpavod.supabase.co';
 const SUPABASE_KEY='sb_publishable_mzTgWk82_WirPKebrblOSA_zukn_X2Y';
 const DASHBOARD='https://supabase.com/dashboard/project/fbkozaodgrdqqjvpavod/auth/users';
-const VERSION='2.4',CHANGELOG=[['2.4','Dezember 2026','Gruppen, Einladungen zu Terminen, Zusagen/Absagen, E-Mail-Einladungen, Rolle „Mitglied“'],['2.3','Dezember 2026','Rechnungen mit Beleg (PDF/Foto), Verknüpfung mit Buchungen, Auslagen von Mitgliedern mit Erstattung'],['2.2','Dezember 2026','Passwörter mit Freigabe an einzelne Personen, Gesamtausdruck aller Daten, Sicherung wieder einspielen'],['2.1','Dezember 2026','Jugendmitglieder, Newsletter-Einwilligung, Filter für Fotos/Newsletter, Häkchen „eingezogen“ mit Vorjahr bei den Beiträgen'],['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
+const VERSION='2.5',CHANGELOG=[['2.5','Dezember 2026','Ansichts-/Bearbeitungsmodus, neue Rechte (Termine & Mitglieder nur Vorstand, Kasse nur Kassier & Host), deutlichere Zu-/Absagen, Rechnungen kann jeder einreichen'],['2.4','Dezember 2026','Gruppen, Einladungen zu Terminen, Zusagen/Absagen, E-Mail-Einladungen, Rolle „Mitglied“'],['2.3','Dezember 2026','Rechnungen mit Beleg (PDF/Foto), Verknüpfung mit Buchungen, Auslagen von Mitgliedern mit Erstattung'],['2.2','Dezember 2026','Passwörter mit Freigabe an einzelne Personen, Gesamtausdruck aller Daten, Sicherung wieder einspielen'],['2.1','Dezember 2026','Jugendmitglieder, Newsletter-Einwilligung, Filter für Fotos/Newsletter, Häkchen „eingezogen“ mit Vorjahr bei den Beiträgen'],['2.0','Dezember 2026','Eigenständige Version: eigene Konten, Rechte auf dem Server, Protokoll aller Änderungen']];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 
 /* ======== Grundlagen ======== */
 const ARTEN=['Aktiv','Jugendmitglied','Fördermitglied','Passiv','Ehrenmitglied'];
 const BEREICHE=['Ideeller Bereich','Vermögensverwaltung','Zweckbetrieb','Wirtschaftl. Geschäftsbetrieb'];
 const KAT=['Mitgliedsbeiträge','Spenden','Veranstaltungen','Getränke & Verpflegung','Material','Versicherung','Bankgebühren','Zuschüsse','Sonstiges'];
-const ROLLEN={host:{n:'Host',a:'vmbktepdhw',d:'alles, inkl. Benutzerverwaltung'},vorstand:{n:'Vorstand',a:'vmbktepdw',d:'alles außer Benutzerverwaltung'},kasse:{n:'Kasse',a:'vbkre',d:'Beiträge, Kasse, Bankdaten, Einstellungen'},schrift:{n:'Schriftführung',a:'vmtr',d:'Mitglieder (ohne Bankdaten) und Termine'},lesen:{n:'Nur lesen',a:'vr',d:'sieht alles außer Bankdaten und Protokoll'},mitglied:{n:'Mitglied',a:'',d:'sieht nur Termine, zu denen es eingeladen ist, und sagt zu'},gesperrt:{n:'Gesperrt',a:'',d:'kein Zugang'},keine:{n:'Nicht freigeschaltet',a:'',d:'wartet auf Freigabe'}};
+const ROLLEN={host:{n:'Host',a:'vmbktepdhw',d:'alles, inkl. Benutzerverwaltung'},vorstand:{n:'Vorstand',a:'vmbtepdw',d:'Mitglieder, Termine, Gruppen, Passwörter – Kasse nur ansehen'},kasse:{n:'Kasse',a:'vbke',d:'Kasse, Beiträge, Rechnungen, Bankdaten'},schrift:{n:'Schriftführung',a:'v',d:'sieht alles außer Bankdaten und Protokoll, ändert nichts'},lesen:{n:'Nur lesen',a:'v',d:'sieht alles außer Bankdaten und Protokoll'},mitglied:{n:'Mitglied',a:'',d:'sieht nur eigene Termine und kann zusagen sowie Rechnungen einreichen'},gesperrt:{n:'Gesperrt',a:'',d:'kein Zugang'},keine:{n:'Nicht freigeschaltet',a:'',d:'wartet auf Freigabe'}};
 /* Rechte: w=Passwörter verwalten, m=Mitglieder schreiben, b=Bankdaten, k=Kasse/Beiträge, t=Termine, e=Einstellungen, p=Protokoll, d=Datensicherung, h=Benutzer */
 const S={me:null,prof:null,m:new Map(),bank:new Map(),z:new Map(),b:new Map(),t:new Map(),cfg:{},users:new Map(),log:null,pw:new Map(),pf:[],r:new Map(),g:new Map(),gm:[],ta:[]};
 const UI={q:'',art:'',status:'aktiv',foto:'',news:'',bf:'',jahr:new Date().getFullYear(),kjahr:new Date().getFullYear(),sepaDat:'',sepaZweck:'',tAlt:false,lq:'',lu:'',lb:''};
@@ -131,9 +146,13 @@ const members=()=>list(S.m,(a,b)=>name(a).localeCompare(name(b),'de'));
 const bookings=()=>list(S.b,(a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.belegnr||0)-(b.belegnr||0));
 const events=()=>list(S.t,(a,b)=>(a.datum+(a.zeit||'')).localeCompare(b.datum+(b.zeit||'')));
 const rolle=()=>S.prof?.rolle||'keine';
-const can=a=>(ROLLEN[rolle()]?.a||'').includes(a);
+/* Schreibrechte wirken nur im Bearbeitungsmodus */
+const WRITE='mbktewh';
+const darf=a=>(ROLLEN[rolle()]?.a||'').includes(a);
+const can=a=>darf(a)&&(!WRITE.includes(a)||UI.edit);
+const kannBearbeiten=()=>[...WRITE].some(darf);
 const hasAccess=()=>!['keine','gesperrt'].includes(rolle());
-const dis=a=>can(a)?'':' disabled title="Keine Berechtigung"';
+const dis=a=>can(a)?'':darf(a)?' disabled title="Zum Ändern oben auf „Bearbeiten“ schalten"':' disabled title="Keine Berechtigung"';
 const who=id=>{if(!id)return'System';const u=S.users.get(id);return u?(u.anzeige||u.email):(id===S.me?.id?(S.prof?.anzeige||S.me.email):'Ehemaliger Benutzer')};
 function download(filename,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
@@ -166,7 +185,7 @@ function ask(text,yes,fn){openDlg(`<h2>Bist du sicher?</h2><p>${esc(text)}</p><d
 const formData=f=>{const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:el.value.trim()}return o};
 const sel=(n,opts,v)=>`<select name="${n}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const inp=(label,n,v,type='text',extra='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(v??'')}" ${extra}></label>`;
-function lock(d,area){if(can(area))return;d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad],#rlb').forEach(b=>b.remove())}
+function lock(d,area){if(can(area))return;if(darf(area)){const a=d.querySelector('.acts');a&&a.insertAdjacentHTML('beforeend','<span class="note" style="align-self:center;width:100%">Ansichtsmodus – zum Ändern oben auf „Bearbeiten“ schalten.</span>')}d.querySelectorAll('form input,form select,form textarea').forEach(e=>e.disabled=true);d.querySelectorAll('button.pri,button.del,#aadd,[data-ad],#rlb').forEach(b=>b.remove())}
 
 /* ======== Verlauf / Protokoll ======== */
 const FN={vorname:'Vorname',nachname:'Nachname',geburt:'Geburtsdatum',strasse:'Straße',plz:'PLZ',ort:'Ort',email:'E-Mail',tel:'Telefon',art:'Art',funktion:'Funktion',eintritt:'Eintritt',austritt:'Austritt',beitrag:'Beitrag',zahlweise:'Zahlweise',inhaber:'Kontoinhaber',iban:'IBAN',bic:'BIC',mandat:'Mandatsreferenz',mandat_datum:'Mandat vom',notiz:'Notiz',foto:'Foto-Einwilligung',newsletter:'Newsletter',nr:'Mitgliedsnr.',datum:'Datum',typ:'Typ',betrag:'Betrag',konto:'Konto',kategorie:'Kategorie',bereich:'Bereich',text:'Text',belegnr:'Beleg-Nr.',titel:'Titel',zeit:'Uhrzeit',info:'Beschreibung',aufgaben:'Aufgaben',anwesend:'Anwesenheit',glaeubiger_id:'Gläubiger-ID',anfang_bank:'Anfang Bank',anfang_bar:'Anfang Bar',anfang_datum:'Anfang am',saetze:'Beitragssätze',rolle:'Rolle',anzeige:'Anzeigename',mitglied_id:'Mitglied',benutzername:'Benutzername',passwort:'Passwort',url:'Adresse',user_id:'Person',passwort_id:'Eintrag',aussteller:'Aussteller',nummer:'Rechnungsnr.',beschreibung:'Beschreibung',faellig:'Fällig am',bezahlt_am:'Bezahlt/erstattet am',ausgelegt_von:'Ausgelegt von',datei_name:'Beleg',rechnung_id:'Rechnung',antwort:'Antwort',kommentar:'Kommentar',alle:'Für alle',eingeladen_gruppen:'Eingeladene Gruppen',eingeladen_personen:'Eingeladene Personen',gruppe_id:'Gruppe',termin_id:'Termin',mail_absender:'Absender-E-Mail',mail_name:'Absender-Name',app_url:'App-Adresse',name:'Vereinsname',anschrift:'Anschrift',praefix:'Kürzel',jahr:'Jahr',email_:'E-Mail'};
@@ -386,6 +405,7 @@ function berichtHtml(y){
 }
 
 /* ======== Rechnungen ======== */
+const auslName=id=>!id?'':(S.prof?.mitglied_id===id&&!S.m.has(id)?'dir':voll(S.m.get(id))||'Mitglied');
 const rLabel=r=>r?[r.aussteller,r.nummer].filter(Boolean).join(' ')+(r.betrag?' ('+E(r.betrag)+')':''):'';
 const rBuch=id=>[...S.b.values()].filter(b=>b.rechnung_id===id).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));
 const rStatus=r=>r.ausgelegt_von?(r.bezahlt_am?['ok','erstattet '+de(r.bezahlt_am)]:['warn','Erstattung offen']):(r.bezahlt_am?['ok','bezahlt '+de(r.bezahlt_am)]:[r.faellig&&r.faellig<today()?'warn':'', r.faellig?(r.faellig<today()?'überfällig seit ':'fällig ')+de(r.faellig):'offen']);
@@ -400,18 +420,18 @@ function vRechnungen(){
   return `<div class="bar"><h2>Rechnungen</h2><input id="rq" type="search" placeholder="Suchen …" value="${esc(UI.rq||'')}" aria-label="Suchen">
    <select id="rj" aria-label="Jahr"><option value="">Alle Jahre</option>${yrs.map(j=>`<option${j===jr?' selected':''}>${j}</option>`).join('')}</select>
    <select id="rs" aria-label="Status"><option value="">Alle</option><option value="offen"${st==='offen'?' selected':''}>Offen (Verein zahlt)</option><option value="erstattung"${st==='erstattung'?' selected':''}>Erstattung offen</option><option value="erledigt"${st==='erledigt'?' selected':''}>Bezahlt / erstattet</option><option value="ohne"${st==='ohne'?' selected':''}>Ohne Buchung</option></select>
-   <button class="pri" id="rneu"${dis('k')}>+ Rechnung</button></div>
-  <div class="grid"><div class="card kpi"><b>${E(sum(offen))}</b><span>offene Rechnungen · ${offen.length}</span></div>
-   <div class="card kpi"><b>${E(sum(oe))}</b><span>offene Erstattungen an Mitglieder · ${oe.length}${Object.keys(proM).length?'<br>'+Object.entries(proM).map(([m,v])=>esc(voll(S.m.get(m)))+': '+E(v)).join(' · '):''}</span></div>
-   <div class="card kpi"><b>${E(sum(all.filter(r=>!jr||String(r.datum).startsWith(jr))))}</b><span>Rechnungen ${jr||'gesamt'} · ${all.filter(r=>!jr||String(r.datum).startsWith(jr)).length} Stück</span></div></div>
-  <div class="card" style="margin-top:14px">${S.r.size?(l.length?`<table class="stack"><thead><tr><th>Datum</th><th>Aussteller</th><th>Beschreibung</th><th class="num">Betrag</th><th>Status</th><th>Ausgelegt von</th><th>Kassenbuch</th><th>Beleg</th></tr></thead><tbody>${l.map(r=>{const s=rStatus(r),bs=rBuch(r.id);return `<tr class="click" data-r="${esc(r.id)}"><td>${esc(de(r.datum))}</td><td><b>${esc(r.aussteller)}</b>${r.nummer?`<br><span class="note">Nr. ${esc(r.nummer)}</span>`:''}</td><td>${esc(r.beschreibung||'')}</td><td class="num">${E(r.betrag)}</td><td><span class="tag ${s[0]}">${esc(s[1])}</span></td><td>${esc(voll(S.m.get(r.ausgelegt_von)))}</td><td>${bs.length?bs.map(b=>`<span class="tag">Beleg ${esc(b.belegnr)}</span>`).join(' '):'<span class="note">–</span>'}</td><td>${r.datei?`<button class="mini" data-beleg="${esc(r.datei)}">Ansehen</button>`:'<span class="note">–</span>'}</td></tr>`}).join('')}</tbody></table><p class="note">${l.length} Rechnungen · Summe ${E(sum(l))}</p>`:'<div class="empty"><b>Keine Rechnungen für diesen Filter</b></div>'):`<div class="empty"><b>Noch keine Rechnungen</b>Leg Rechnungen mit Beleg an, verknüpfe sie mit dem Kassenbuch und halte fest, wer etwas ausgelegt hat.</div>`}</div>`;
+   <button class="pri" id="rneu">${can('k')?'+ Rechnung':'+ Rechnung einreichen'}</button></div>
+  ${can('v')?`<div class="grid"><div class="card kpi"><b>${E(sum(offen))}</b><span>offene Rechnungen · ${offen.length}</span></div>
+   <div class="card kpi"><b>${E(sum(oe))}</b><span>offene Erstattungen an Mitglieder · ${oe.length}${Object.keys(proM).length?'<br>'+Object.entries(proM).map(([m,v])=>esc(auslName(m))+': '+E(v)).join(' · '):''}</span></div>
+   <div class="card kpi"><b>${E(sum(all.filter(r=>!jr||String(r.datum).startsWith(jr))))}</b><span>Rechnungen ${jr||'gesamt'} · ${all.filter(r=>!jr||String(r.datum).startsWith(jr)).length} Stück</span></div></div>`:'<p class="note" style="margin-top:0">Hier siehst du die Rechnungen und Auslagen, die du eingereicht hast. Die Kasse kümmert sich um die Bezahlung bzw. Erstattung.</p>'}
+  <div class="card" style="margin-top:14px">${S.r.size?(l.length?`<table class="stack"><thead><tr><th>Datum</th><th>Aussteller</th><th>Beschreibung</th><th class="num">Betrag</th><th>Status</th><th>Ausgelegt von</th><th>Kassenbuch</th><th>Beleg</th></tr></thead><tbody>${l.map(r=>{const s=rStatus(r),bs=rBuch(r.id);return `<tr class="click" data-r="${esc(r.id)}"><td>${esc(de(r.datum))}</td><td><b>${esc(r.aussteller)}</b>${r.nummer?`<br><span class="note">Nr. ${esc(r.nummer)}</span>`:''}${r.angelegt_von&&r.angelegt_von!==S.me.id&&can('v')&&!S.users.get(r.angelegt_von)?.rolle?.match(/host|kasse/)?`<br><span class="note">eingereicht von ${esc(who(r.angelegt_von))}</span>`:''}</td><td>${esc(r.beschreibung||'')}</td><td class="num">${E(r.betrag)}</td><td><span class="tag ${s[0]}">${esc(s[1])}</span></td><td>${esc(auslName(r.ausgelegt_von))}</td><td>${bs.length?bs.map(b=>`<span class="tag">Beleg ${esc(b.belegnr)}</span>`).join(' '):'<span class="note">–</span>'}</td><td>${r.datei?`<button class="mini" data-beleg="${esc(r.datei)}">Ansehen</button>`:'<span class="note">–</span>'}</td></tr>`}).join('')}</tbody></table><p class="note">${l.length} Rechnungen · Summe ${E(sum(l))}</p>`:'<div class="empty"><b>Keine Rechnungen für diesen Filter</b></div>'):`<div class="empty"><b>Noch keine Rechnungen</b>Leg Rechnungen mit Beleg an, verknüpfe sie mit dem Kassenbuch und halte fest, wer etwas ausgelegt hat.</div>`}</div>`;
 }
 function bindRechnungen(){
   const q=$('#rq');q.oninput=()=>{UI.rq=q.value;const p=q.selectionStart;render();const n=$('#rq');n.focus();n.setSelectionRange(p,p)};
   $('#rj').onchange=e=>{UI.rj=e.target.value;render()};$('#rs').onchange=e=>{UI.rs=e.target.value;render()};
-  $('#rneu').onclick=()=>editRechnung();
+  $('#rneu').onclick=()=>can('k')?editRechnung():einreichen();
   document.querySelectorAll('[data-beleg]').forEach(b=>b.onclick=e=>{e.stopPropagation();belegOeffnen(b.dataset.beleg)});
-  document.querySelectorAll('tr[data-r]').forEach(t=>t.onclick=()=>editRechnung(t.dataset.r));
+  document.querySelectorAll('tr[data-r]').forEach(t=>t.onclick=()=>{const r=S.r.get(t.dataset.r);if(can('k'))return editRechnung(r.id);if(r.angelegt_von===S.me.id&&!r.bezahlt_am)return einreichen(r.id);editRechnung(r.id)});
 }
 function editRechnung(id){
   const neu=!id,r=neu?{datum:today(),bereich:'Ideeller Bereich'}:{...S.r.get(id)},bs=neu?[]:rBuch(id),ms=members(),aus=[...new Set([...S.r.values()].map(x=>x.aussteller).filter(Boolean))].sort();
@@ -435,7 +455,7 @@ function editRechnung(id){
   ${neu?'':`<fieldset><legend>Verknüpfte Buchungen im Kassenbuch</legend>${bs.length?`<ul class="list">${bs.map(b=>`<li><span>Beleg ${esc(b.belegnr)} · ${esc(de(b.datum))} · ${esc(b.text)}</span><span><b>${E(b.betrag)}</b> <button type="button" class="mini del" data-unlink="${esc(b.id)}">Lösen</button></span></li>`).join('')}</ul>${Math.abs(bs.reduce((s,b)=>s+ +b.betrag,0)-r.betrag)>0.005?`<p class="note" style="color:var(--red)">Summe der Buchungen (${E(bs.reduce((s,b)=>s+ +b.betrag,0))}) weicht vom Rechnungsbetrag ab.</p>`:''}`:'<p class="note" style="margin-top:0">Noch keine Buchung verknüpft.</p>'}
    ${frei.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="rlink" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"><option value="">Vorhandene Ausgabe verknüpfen …</option>${frei.map(b=>`<option value="${esc(b.id)}">Beleg ${esc(b.belegnr)} · ${esc(de(b.datum))} · ${esc(b.text)} · ${E(b.betrag)}</option>`).join('')}</select><button type="button" id="rlb">Verknüpfen</button></div>`:''}</fieldset>`}
   ${neu?'':hist(S.r.get(id),'rechnungen',id)}<div class="err" id="rerr"></div>
-  <div class="acts"><button class="pri">Speichern</button><button type="button" id="rx">${can('k')?'Abbrechen':'Schließen'}</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="rdel">Löschen</button>'}</div></form>`,d=>{
+  <div class="acts"><button class="pri">Speichern</button><button type="button" id="rx">${can('k')?'Abbrechen':'Schließen'}</button>${!can('k')&&darf('k')?'<span class="note" style="align-self:center">Zum Ändern oben auf „Bearbeiten“ schalten.</span>':''}<span class="sp"></span>${neu?'':'<button type="button" class="del" id="rdel">Löschen</button>'}</div></form>`,d=>{
     const f=d.querySelector('#rf'),upd=()=>{const m=f.zahler.value==='mitglied';d.querySelector('#rmw').hidden=!m;d.querySelector('#rbl').textContent=m?'Erstattet am':'Bezahlt am'};f.zahler.forEach(x=>x.onchange=upd);
     d.querySelector('#rx').onclick=closeDlg;bindHist(d);
     d.querySelector('#rbo')&&(d.querySelector('#rbo').onclick=()=>belegOeffnen(r.datei));
@@ -465,6 +485,39 @@ function editRechnung(id){
   });
 }
 
+function einreichen(id){
+  const neu=!id,r=neu?{datum:today()}:{...S.r.get(id)},meinM=S.prof?.mitglied_id,aus=!!r.ausgelegt_von||neu;
+  openDlg(`<h2>${neu?'Rechnung einreichen':'Eingereichte Rechnung'}</h2><p class="note" style="margin-top:0">Die Kasse sieht deine Einreichung und kümmert sich um Bezahlung bzw. Erstattung. Solange sie noch nicht erledigt ist, kannst du sie ändern oder zurückziehen.</p><form id="ef"><div class="f">
+  ${inp('Datum der Rechnung','datum',r.datum,'date','required')}<label>Wo gekauft / Firma<input name="aussteller" value="${esc(r.aussteller||'')}" required placeholder="z. B. Baumarkt Ingolstadt"></label>
+  ${inp('Betrag €','betrag',r.betrag,'number','step="0.01" min="0.01" required inputmode="decimal"')}<label>Wofür<input name="beschreibung" value="${esc(r.beschreibung||'')}" required placeholder="z. B. Kabelbinder für den Faschingswagen"></label>
+  ${inp('Rechnungsnr. (falls vorhanden)','nummer',r.nummer)}</div>
+  <fieldset><legend>Wer hat bezahlt?</legend>
+   <label class="chk" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><input type="radio" name="zahler" value="ich"${aus?' checked':''} style="width:20px;height:20px;margin-top:2px"><span><b>Ich habe es ausgelegt</b><br><span class="note">Bitte an mich erstatten.</span></span></label>
+   <label class="chk" style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="zahler" value="verein"${aus?'':' checked'} style="width:20px;height:20px;margin-top:2px"><span><b>Noch nicht bezahlt</b><br><span class="note">Der Verein soll die Rechnung bezahlen.</span></span></label></fieldset>
+  <fieldset><legend>Beleg / Zahlungsantrag</legend>${r.datei?`<p style="margin:0 0 8px">📄 ${esc(r.datei_name||'Beleg')} <button type="button" class="mini" id="ebo">Ansehen</button></p>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="mini-btn"><input type="file" name="foto" accept="image/*" capture="environment" hidden><span>📷 Foto aufnehmen</span></label><label class="mini-btn"><input type="file" name="datei" accept="application/pdf,image/jpeg,image/png,image/webp" hidden><span>📎 Datei auswählen</span></label></div>
+   <p class="note" id="edn" style="margin-bottom:0">${r.datei?'Neues Foto oder neue Datei ersetzt den bisherigen Beleg. ':''}PDF oder Bild, max. 10 MB.</p></fieldset>
+  <div class="f" style="margin-top:12px"><label class="w">Hinweis an die Kasse (optional)<textarea name="notiz" placeholder="z. B. bitte bar erstatten">${esc(r.notiz||'')}</textarea></label></div>
+  <div class="err" id="eerr"></div><div class="acts"><button class="pri">${neu?'Einreichen':'Speichern'}</button><button type="button" id="ex">Abbrechen</button><span class="sp"></span>${neu?'':'<button type="button" class="del" id="edel">Zurückziehen</button>'}</div></form>`,d=>{
+    const f=d.querySelector('#ef');let file=null;
+    const wahl=e=>{file=e.target.files[0]||null;if(file)d.querySelector('#edn').textContent='Ausgewählt: '+file.name+' ('+Math.round(file.size/1024)+' KB)'};f.foto.onchange=wahl;f.datei.onchange=wahl;
+    d.querySelector('#ex').onclick=closeDlg;d.querySelector('#ebo')&&(d.querySelector('#ebo').onclick=()=>belegOeffnen(r.datei));
+    d.querySelector('#edel')&&(d.querySelector('#edel').onclick=()=>ask('Einreichung zurückziehen? Sie wird gelöscht.','Zurückziehen',async()=>{await run(sb.from('rechnungen').delete().eq('id',id),'Zurückgezogen');if(r.datei)sb.storage.from('belege').remove([r.datei]).catch(()=>{})}));
+    f.onsubmit=async e=>{e.preventDefault();const v=formData(f),er=d.querySelector('#eerr'),ich=f.zahler.value==='ich';
+      if(ich&&!meinM)return er.textContent='Dein Konto ist noch keinem Mitglied zugeordnet, deshalb kann keine Erstattung an dich eingetragen werden. Bitte den Host, das zu verknüpfen – oder wähle „Noch nicht bezahlt“.';
+      if(neu&&!file)return er.textContent='Bitte ein Foto oder eine Datei vom Beleg hinzufügen.';
+      if(file&&file.size>10*1024*1024)return er.textContent='Die Datei ist größer als 10 MB.';
+      if(file&&!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type))return er.textContent='Bitte ein Foto (JPG/PNG) oder eine PDF-Datei wählen. Am iPhone ggf. in den Kamera-Einstellungen „Maximale Kompatibilität“ wählen.';
+      const row={datum:v.datum,aussteller:v.aussteller,betrag:r2(v.betrag),beschreibung:v.beschreibung,nummer:v.nummer||null,notiz:v.notiz||null,ausgelegt_von:ich?meinM:null};
+      const btn=f.querySelector('button.pri');btn.disabled=true;busy=true;let pfad=null;
+      try{if(file){btn.textContent='Lade Beleg hoch …';pfad=`${v.datum.slice(0,4)}/${crypto.randomUUID()}-${(file.name||'foto.jpg').replace(/[^\w.\-]+/g,'_').slice(-80)}`;const u=await sb.storage.from('belege').upload(pfad,file,{contentType:file.type,upsert:false});if(u.error)throw u.error;row.datei=pfad;row.datei_name=file.name||'Foto'}
+        btn.textContent='Speichere …';const res=neu?await sb.from('rechnungen').insert(row):await sb.from('rechnungen').update(row).eq('id',id);if(res.error)throw res.error;
+        if(file&&r.datei)sb.storage.from('belege').remove([r.datei]).catch(()=>{});
+        closeDlg();toast(neu?'Eingereicht – die Kasse kümmert sich darum':'Gespeichert')}
+      catch(err){if(pfad)sb.storage.from('belege').remove([pfad]).catch(()=>{});er.textContent=fehler(err);btn.disabled=false;btn.textContent=neu?'Einreichen':'Speichern'}finally{busy=false;refresh()}};
+  });
+}
+
 /* ======== Termine ======== */
 const ANTW={ja:'Zusage',nein:'Absage',vielleicht:'Vielleicht'};
 const antw=tid=>S.ta.filter(a=>a.termin_id===tid);
@@ -478,21 +531,28 @@ function eingeladene(e){ // Profile-IDs (nur berechenbar mit Vereinsdaten-Rechte
 }
 const binEingeladen=e=>can('v')?eingeladene(e).includes(S.me.id):true;
 const einlText=e=>e.alle?'alle':[...(e.eingeladen_gruppen||[]).map(i=>S.g.get(i)?.name).filter(Boolean),...(e.eingeladen_personen||[]).map(who)].join(', ')||'niemand';
-function zaehler(e){const a=antw(e.id),n=k=>a.filter(x=>x.antwort===k).length;let t=`<span class="tag ok">✓ ${n('ja')}</span> <span class="tag">✗ ${n('nein')}</span> <span class="tag">? ${n('vielleicht')}</span>`;
-  if(can('v')){const ei=eingeladene(e),off=ei.filter(i=>!a.some(x=>x.user_id===i)).length;t+=` <span class="tag warn" title="noch keine Antwort">offen ${off}</span>`}return t}
-function antwortKnoepfe(e){const m=meineAntw(e.id);return ['ja','vielleicht','nein'].map(k=>`<button type="button" class="mini${m?.antwort===k?' pri':''}" data-ant="${k}" data-tid="${esc(e.id)}">${k==='ja'?'✓ Zusagen':k==='nein'?'✗ Absagen':'? Vielleicht'}</button>`).join(' ')}
+function zaehler(e){const a=antw(e.id),n=k=>a.filter(x=>x.antwort===k).length,w=(z,e1,mz)=>`<b>${z}</b> ${z===1?e1:mz}`;
+  let t=`<span class="zl"><span class="zj">${w(n('ja'),'Zusage','Zusagen')}</span> · <span class="zn">${w(n('nein'),'Absage','Absagen')}</span> · <span class="zv">${w(n('vielleicht'),'Vielleicht','Vielleicht')}</span>`;
+  if(can('v')){const ei=eingeladene(e),off=ei.filter(i=>!a.some(x=>x.user_id===i)).length;t+=` · <span class="zo">${w(off,'noch offen','noch offen')}</span>`}return t+'</span>'}
+function meinStatus(e){const m=meineAntw(e.id);if(m)return `<span class="st st-${m.antwort}">${m.antwort==='ja'?'✓ Du hast zugesagt':m.antwort==='nein'?'✗ Du hast abgesagt':'? Du bist unsicher'}</span>`;return binEingeladen(e)&&e.datum>=today()?'<span class="st st-offen">● Bitte zu- oder absagen</span>':''}
+function antwortKnoepfe(e){const m=meineAntw(e.id)?.antwort;return `<span class="rsvp">${[['ja','✓ Zusagen'],['vielleicht','? Vielleicht'],['nein','✗ Absagen']].map(([k,l])=>`<button type="button" class="r-${k}${m===k?' an':''}" data-ant="${k}" data-tid="${esc(e.id)}" aria-pressed="${m===k}">${l}</button>`).join('')}</span>`}
 async function antworten(tid,antwort,kommentar){const m=meineAntw(tid);busy=true;
   try{const r=await sb.from('termin_antworten').upsert({termin_id:tid,user_id:S.me.id,antwort,kommentar:kommentar??m?.kommentar??null},{onConflict:'termin_id,user_id'});if(r.error)throw r.error;toast(ANTW[antwort]+' gespeichert')}catch(err){toast(fehler(err))}finally{busy=false;refresh()}}
 function vTermine(){
   const t=today(),all=events(),l=UI.tAlt?all.filter(e=>e.datum<t).reverse():all.filter(e=>e.datum>=t);
-  return `<div class="bar"><h2>Termine</h2><select id="talt" aria-label="Zeitraum"><option value="0">Kommende</option><option value="1"${UI.tAlt?' selected':''}>Vergangene</option></select><button id="tics"${l.length?'':' disabled'}>Kalender (.ics)</button>${can('t')?'<button id="tgr">Gruppen</button>':''}${can('t')?'<button class="pri" id="tneu">+ Termin</button>':''}</div>
-  <div class="card">${l.length?`<ul class="list">${l.map(e=>{const a=e.aufgaben||[],of=a.filter(x=>!x.wer).length,ich=binEingeladen(e),m=meineAntw(e.id);return `<li data-t="${esc(e.id)}" style="cursor:pointer;flex-wrap:wrap"><span style="flex:1 1 300px"><b>${esc(e.titel)}</b>${m?` <span class="tag ${m.antwort==='ja'?'ok':m.antwort==='nein'?'':'warn'}">du: ${esc(ANTW[m.antwort])}</span>`:ich&&e.datum>=t?' <span class="tag warn">bitte antworten</span>':''}<br><span class="note">${esc(e.ort||'')}${can('v')?`${e.ort?' · ':''}Eingeladen: ${esc(einlText(e))}`:''}${a.length?` · ${a.length} Aufgaben${of?`, ${of} ohne Helfer`:''}`:''}</span><br>${zaehler(e)}${ich&&e.datum>=t?` <span style="white-space:nowrap">${antwortKnoepfe(e)}</span>`:''}</span><span class="when">${esc(deShort(e.datum))} ${esc(e.zeit||'')}</span></li>`}).join('')}</ul>`:`<div class="empty"><b>${UI.tAlt?'Keine vergangenen Termine':'Keine kommenden Termine'}</b>${can('t')?'Leg einen Termin an und lade Gruppen oder einzelne Personen ein.':'Sobald du zu einem Termin eingeladen wirst, erscheint er hier.'}</div>`}</div>`;
+  return `<div class="bar"><h2>Termine</h2><select id="talt" aria-label="Zeitraum"><option value="0">Kommende</option><option value="1"${UI.tAlt?' selected':''}>Vergangene</option></select><button id="tics"${l.length?'':' disabled'}>Kalender (.ics)</button>${can('t')?'<button id="tgr">Gruppen</button><button class="pri" id="tneu">+ Termin</button>':''}</div>
+  ${l.length?`<div class="tl">${l.map(e=>{const a=e.aufgaben||[],of=a.filter(x=>!x.wer).length,ich=binEingeladen(e),m=meineAntw(e.id),d=pd(e.datum);
+    return `<div class="card tk${m?' a-'+m.antwort:ich&&e.datum>=t?' a-offen':''}" data-t="${esc(e.id)}">
+     <div class="td"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('de-DE',{month:'short'}))}</span><small>${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}${e.zeit?' · '+esc(e.zeit):''}</small></div>
+     <div class="ti"><h3>${esc(e.titel)}</h3><div class="note">${esc(e.ort||'')}${can('v')?`${e.ort?' · ':''}Eingeladen: ${esc(einlText(e))}`:''}${a.length?` · ${a.length} Aufgaben${of?`, ${of} ohne Helfer`:''}`:''}</div>
+      <div class="tz">${zaehler(e)}</div>
+      ${ich&&e.datum>=t?`<div class="ta">${meinStatus(e)}${antwortKnoepfe(e)}</div>`:''}</div></div>`}).join('')}</div>`:`<div class="card empty"><b>${UI.tAlt?'Keine vergangenen Termine':'Keine kommenden Termine'}</b>${can('t')?'Leg einen Termin an und lade Gruppen oder einzelne Personen ein.':'Sobald du zu einem Termin eingeladen wirst, erscheint er hier.'}</div>`}`;
 }
 function bindTermine(){
   $('#talt').onchange=e=>{UI.tAlt=e.target.value==='1';render()};
   $('#tneu')&&($('#tneu').onclick=()=>editEvent());$('#tgr')&&($('#tgr').onclick=gruppenDialog);
   document.querySelectorAll('[data-ant]').forEach(b=>b.onclick=e=>{e.stopPropagation();antworten(b.dataset.tid,b.dataset.ant)});
-  document.querySelectorAll('[data-t]').forEach(li=>li.onclick=()=>can('t')?editEvent(li.dataset.t):terminDetail(li.dataset.t));
+  document.querySelectorAll('.tk[data-t]').forEach(li=>li.onclick=()=>can('t')?editEvent(li.dataset.t):terminDetail(li.dataset.t));
   $('#tics').onclick=()=>{const ev=events().filter(e=>e.datum>=today()),f=s=>String(s||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
     const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Landjugend Baar-Ebenhausen//Vereinsverwaltung//DE',...ev.flatMap(e=>{const d=e.datum.replace(/-/g,''),tm=(e.zeit||'').replace(':','');const dt=tm?[`DTSTART;TZID=Europe/Berlin:${d}T${tm}00`]:[`DTSTART;VALUE=DATE:${d}`];
       if(tm){const s=pd(e.datum),[h,mi]=e.zeit.split(':').map(Number);s.setHours(h+2,mi);dt.push(`DTEND;TZID=Europe/Berlin:${iso(s).replace(/-/g,'')}T${pad(s.getHours())}${pad(s.getMinutes())}00`)}
@@ -507,7 +567,7 @@ function bindAntwortBox(d,id){d.querySelectorAll('[data-ant]').forEach(b=>b.oncl
 function terminDetail(id){const e=S.t.get(id);
   openDlg(`<h2>${esc(e.titel)}</h2><p style="font-size:18px;margin-top:0"><b>${esc(pd(e.datum).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${e.zeit?', '+esc(e.zeit)+' Uhr':''}</b>${e.ort?'<br>'+esc(e.ort):''}</p>${e.info?`<p style="white-space:pre-line">${esc(e.info)}</p>`:''}
   ${(e.aufgaben||[]).length?`<fieldset><legend>Aufgaben</legend><ul class="list">${e.aufgaben.map(a=>`<li><span>${esc(a.was)}</span><span>${esc(a.wer||'offen')}</span></li>`).join('')}</ul></fieldset>`:''}
-  <p>${zaehler(e)}</p>${e.datum>=today()?meineAntwortBox(e):''}${antwortListe(e)}<div class="acts"><button id="tdx">Schließen</button></div>`,d=>{d.querySelector('#tdx').onclick=closeDlg;bindAntwortBox(d,id)})}
+  <p>${zaehler(e)}</p>${binEingeladen(e)&&e.datum>=today()?`<p>${meinStatus(e)}</p>`:''}${e.datum>=today()?meineAntwortBox(e):''}${antwortListe(e)}<div class="acts"><button id="tdx">Schließen</button></div>`,d=>{d.querySelector('#tdx').onclick=closeDlg;bindAntwortBox(d,id)})}
 async function einladungSenden(tid,art){
   toast('E-Mails werden verschickt …');
   try{const {data,error}=await sb.functions.invoke('termin-einladung',{body:{termin_id:tid,art}});
@@ -746,7 +806,7 @@ function editUser(id){
   <label>Verknüpftes Mitglied<select name="mitglied_id"><option value="">–</option>${ms.map(m=>`<option value="${esc(m.id)}"${m.id===u.mitglied_id?' selected':''}>${esc(name(m))}</option>`).join('')}</select></label></div>
   ${self?'<p class="note">Deine eigene Host-Rolle kannst du hier nicht ändern, damit du dich nicht aussperrst.</p>':''}<div class="err" id="uerr"></div>
   <div class="acts"><button class="pri">Speichern</button><button type="button" id="ux">Abbrechen</button></div></form>`,d=>{
-    d.querySelector('#ux').onclick=closeDlg;
+    d.querySelector('#ux').onclick=closeDlg;lock(d,'h');if(!can('h'))d.querySelector('#ux').textContent='Schließen';
     d.querySelector('#uf').onsubmit=async e=>{e.preventDefault();const v=formData(e.target),row={anzeige:v.anzeige||null,mitglied_id:nz(v.mitglied_id)};if(!self)row.rolle=v.rolle;busy=true;
       try{const r=await sb.from('profiles').update(row).eq('id',id);if(r.error)throw r.error;closeDlg();toast('Gespeichert')}catch(err){d.querySelector('#uerr').textContent=fehler(err)}finally{busy=false;refresh()}};
   });
@@ -763,6 +823,7 @@ function myAccount(){
   });
 }
 $('#who').onclick=myAccount;
+$('#edit').onclick=()=>{if(modal.classList.contains('open'))return;UI.edit=!UI.edit;toast(UI.edit?'Bearbeitungsmodus an – Änderungen möglich':'Ansichtsmodus – nichts kann versehentlich geändert werden');render()};
 
 /* ======== Anmeldung ======== */
 function vLogin(msg){
@@ -782,14 +843,15 @@ let cur='';
 function render(fromData){
   if(!S.me)return;
   let v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'uebersicht';
-  if(v==='benutzer'&&!can('h')||v==='protokoll'&&!can('p'))v='uebersicht';
-  if(!can('v'))v='termine';
+  if(v==='benutzer'&&!darf('h')||v==='protokoll'&&!can('p'))v='uebersicht';
+  if(!can('v')&&!['termine','rechnungen'].includes(v))v='termine';
   if(fromData&&v==='einstellungen'&&cfgDirty)return;
   if(v!==cur){cur=v;cfgDirty=false}
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  const ed=$('#edit');ed.hidden=!hasAccess()||!kannBearbeiten();ed.setAttribute('aria-pressed',UI.edit);ed.textContent=UI.edit?'✎ Bearbeiten an':'👁 Ansicht · Bearbeiten';ed.title=UI.edit?'Zurück in den Ansichtsmodus':'In den Bearbeitungsmodus wechseln';document.body.classList.toggle('bearbeiten',!!UI.edit);
   const w=$('#who');w.style.display='inline-block';w.textContent=`${S.prof?.anzeige||S.me.email} · ${ROLLEN[rolle()]?.n||''}`;
   if(!hasAccess()){$('#nav').hidden=true;$('#view').innerHTML=vWarten();$('#wr')&&($('#wr').onclick=start);return}
-  $('#nav').hidden=false;document.querySelectorAll('#nav a').forEach(a=>a.hidden=!can('v')&&a.getAttribute('href')!=='#termine');$('#navB').hidden=!can('h');$('#navP').hidden=!can('p');
+  $('#nav').hidden=false;document.querySelectorAll('#nav a').forEach(a=>a.hidden=!can('v')&&!['#termine','#rechnungen'].includes(a.getAttribute('href')));$('#navB').hidden=!darf('h');$('#navP').hidden=!can('p');
   const neu=[...S.users.values()].filter(u=>u.rolle==='keine').length;$('#navB').textContent='Benutzer'+(neu?` (${neu})`:'');
   const sy=scrollY;$('#view').innerHTML=VIEWS[v][0]();VIEWS[v][1]?.();if(fromData)scrollTo(0,sy);
   $('#vname').textContent=S.cfg.name?.replace(/ e\. ?V\.$/,'')||'Landjugend Baar-Ebenhausen';
